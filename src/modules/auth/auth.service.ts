@@ -39,9 +39,10 @@ export class AuthService {
     });
 
     const refreshToken = randomUUID();
+    const jti = randomUUID();
 
-    redis.set(`refresh-token:${user.id}`, refreshToken, 'EX', 60 * 60 * 24 * 7);
+    redis.set(`refresh-token:${user.id}:${jti}`, refreshToken, 'EX', 60 * 60 * 24 * 7);
 
-    return { accessToken, refreshToken };
+    return { accessToken, refreshToken, jti, user };
   }
 }
