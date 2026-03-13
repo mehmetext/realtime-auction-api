@@ -5,7 +5,7 @@ import { redis } from '../../common/redis';
 import { CreateUserDto } from '../user/dto/create-user.dto';
 import { User } from '../user/user.entity';
 import { UserService } from '../user/user.service';
-import { LoginUserDto } from './dto/login-user.dto';
+import { LoginUserDto } from './schemas/login-user.schema';
 
 export class AuthService {
   constructor(private readonly userService: UserService) {

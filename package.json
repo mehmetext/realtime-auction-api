@@ -25,7 +25,8 @@
     "pg": "^8.20.0",
     "reflect-metadata": "^0.2.2",
     "socket.io": "^4.8.3",
-    "typeorm": "^0.3.28"
+    "typeorm": "^0.3.28",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",

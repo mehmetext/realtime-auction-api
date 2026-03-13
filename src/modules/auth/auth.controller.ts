@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
+import { LoginUserDto } from './schemas/login-user.schema';
 
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -16,13 +17,7 @@ export class AuthController {
   };
 
   login = async (req: Request, res: Response) => {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({ message: 'Email and password are required' });
-    }
-
-    const result = await this.authService.login({ email, password });
+    const result = await this.authService.login(req.body as LoginUserDto);
 
     return res.status(200).json(result);
   };
