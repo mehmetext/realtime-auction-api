@@ -1,6 +1,21 @@
 import { NextFunction, Request, Response } from 'express';
+import { BaseResponse } from '../../core/base-response';
+import { AppError } from '../errors';
 
 export const errorMiddleware = (err: Error, req: Request, res: Response, next: NextFunction) => {
   console.error(err);
-  res.status(500).send('Something broke!');
+
+  if (err instanceof AppError) {
+    const data = {
+      message: err.message,
+    };
+
+    return new BaseResponse(res).send(err.statusCode, 'error', data);
+  }
+
+  const data = {
+    message: 'Internal Server Error',
+  };
+
+  return new BaseResponse(res).send(500, 'error', data);
 };
