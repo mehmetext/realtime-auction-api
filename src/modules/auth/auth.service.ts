@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto';
 import jwt from 'jsonwebtoken';
 import { redis } from '../../common/redis';
 import { CreateUserDto } from '../user/dto/create-user.dto';
+import { User } from '../user/user.entity';
 import { UserService } from '../user/user.service';
 import { LoginUserDto } from './dto/login-user.dto';
 
@@ -17,8 +18,9 @@ export class AuthService {
   }
 
   async register(createUserDto: CreateUserDto) {
-    await this.userService.createUser(createUserDto);
-    return this.login({ email: createUserDto.email, password: createUserDto.password });
+    const user = await this.userService.createUser(createUserDto);
+
+    return this.#generateLoginResponse(user);
   }
 
   async login(loginUserDto: LoginUserDto) {
@@ -34,6 +36,10 @@ export class AuthService {
       throw new Error('Invalid Credentials');
     }
 
+    return this.#generateLoginResponse(user);
+  }
+
+  #generateLoginResponse(user: User) {
     const jti = randomUUID();
 
     const accessToken = jwt.sign({ sub: user.id, jti }, process.env.JWT_ACCESS_TOKEN_SECRET!, {
