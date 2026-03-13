@@ -50,7 +50,6 @@ export class AuthController {
   };
 
   me = async (req: Request, res: Response) => {
-    console.log(req.user);
-    return new BaseResponse(res).ok({ message: 'Hello World' });
+    return new BaseResponse(res).ok(req.user);
   };
 }
