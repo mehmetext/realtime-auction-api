@@ -36,7 +36,7 @@ export class AuthService {
 
     const jti = randomUUID();
 
-    const accessToken = jwt.sign({ userId: user.id, jti }, process.env.JWT_ACCESS_TOKEN_SECRET!, {
+    const accessToken = jwt.sign({ sub: user.id, jti }, process.env.JWT_ACCESS_TOKEN_SECRET!, {
       expiresIn: '15m',
     });
 
