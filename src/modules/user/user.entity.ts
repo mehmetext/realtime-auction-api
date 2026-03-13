@@ -3,9 +3,12 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Auction } from '../auction/auction.entity';
+import { Bid } from '../bid/bid.entity';
 
 export enum UserRole {
   ADMIN = 'ADMIN',
@@ -28,6 +31,15 @@ export class User {
 
   @Column('int')
   balance!: number;
+
+  @OneToMany(() => Auction, (auction) => auction.seller)
+  auctions!: Auction[];
+
+  @OneToMany(() => Auction, (auction) => auction.winner)
+  wonAuctions!: Auction[];
+
+  @OneToMany(() => Bid, (bid) => bid.user)
+  bids!: Bid[];
 
   @CreateDateColumn()
   createdAt!: Date;

@@ -3,20 +3,23 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Auction } from '../auction/auction.entity';
+import { User } from '../user/user.entity';
 
 @Entity('bids')
 export class Bid {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column('uuid')
-  auctionId!: string;
+  @ManyToOne(() => Auction, (auction) => auction.bids)
+  auction!: Auction;
 
-  @Column('uuid')
-  userId!: string;
+  @ManyToOne(() => User, (user) => user.bids)
+  user!: User;
 
   @Column('int')
   amount!: number;

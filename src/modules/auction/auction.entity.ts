@@ -3,9 +3,13 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Bid } from '../bid/bid.entity';
+import { User } from '../user/user.entity';
 
 export enum AuctionStatus {
   PENDING = 'pending',
@@ -39,11 +43,14 @@ export class Auction {
   @Column('enum', { enum: AuctionStatus })
   status!: AuctionStatus;
 
-  @Column('uuid', { nullable: true })
-  winnerId!: string | null;
+  @ManyToOne(() => User, (user) => user.wonAuctions)
+  winner!: User;
 
-  @Column('uuid')
-  sellerId!: string;
+  @ManyToOne(() => User, (user) => user.auctions)
+  seller!: User;
+
+  @OneToMany(() => Bid, (bid) => bid.auction)
+  bids!: Bid[];
 
   @CreateDateColumn()
   createdAt!: Date;
