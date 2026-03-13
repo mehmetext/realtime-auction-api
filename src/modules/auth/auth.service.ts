@@ -34,8 +34,8 @@ export class AuthService {
     return this.#generateLoginResponse(user);
   }
 
-  #generateLoginResponse(user: User) {
-    const accessToken = jwt.sign({ sub: user.id, role: user.role }, ENV.JWT_ACCESS_TOKEN_SECRET, {
+  async #generateLoginResponse(user: User) {
+    const accessToken = jwt.sign({ sub: user.id }, ENV.JWT_ACCESS_TOKEN_SECRET, {
       expiresIn: '10m',
     });
 
@@ -43,7 +43,21 @@ export class AuthService {
 
     redis.set(`refresh-token:${refreshToken}`, user.id, 'EX', 60 * 60 * 24 * 7);
 
-    return { accessToken, refreshToken, user };
+    const userWithoutPassword = { ...user, password: undefined };
+
+    const redisPipeline = redis.pipeline();
+    redisPipeline.hset(`user:${user.id}`, {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      balance: user.balance,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    });
+    redisPipeline.expire(`user:${user.id}`, 60 * 10);
+    redisPipeline.exec();
+
+    return { accessToken, refreshToken, user: userWithoutPassword };
   }
 
   async refreshToken(refreshToken: string) {
