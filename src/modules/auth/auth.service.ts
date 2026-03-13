@@ -34,15 +34,16 @@ export class AuthService {
       throw new Error('Invalid Credentials');
     }
 
-    const accessToken = jwt.sign({ userId: user.id }, process.env.JWT_ACCESS_TOKEN_SECRET!, {
+    const jti = randomUUID();
+
+    const accessToken = jwt.sign({ userId: user.id, jti }, process.env.JWT_ACCESS_TOKEN_SECRET!, {
       expiresIn: '15m',
     });
 
     const refreshToken = randomUUID();
-    const jti = randomUUID();
 
     redis.set(`refresh-token:${user.id}:${jti}`, refreshToken, 'EX', 60 * 60 * 24 * 7);
 
-    return { accessToken, refreshToken, jti, user };
+    return { accessToken, refreshToken, user };
   }
 }
