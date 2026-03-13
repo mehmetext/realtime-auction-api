@@ -2,20 +2,14 @@ import bcrypt from 'bcryptjs';
 import { randomUUID } from 'crypto';
 import jwt from 'jsonwebtoken';
 import { redis } from '../../common/redis';
+import { ENV } from '../../common/utils/env';
 import { CreateUserDto } from '../user/dto/create-user.dto';
 import { User } from '../user/user.entity';
 import { UserService } from '../user/user.service';
 import { LoginUserDto } from './schemas/login-user.schema';
 
 export class AuthService {
-  constructor(private readonly userService: UserService) {
-    if (!process.env.JWT_ACCESS_TOKEN_SECRET) {
-      throw new Error('JWT_ACCESS_TOKEN_SECRET is not set');
-    }
-    if (!process.env.JWT_REFRESH_TOKEN_SECRET) {
-      throw new Error('JWT_REFRESH_TOKEN_SECRET is not set');
-    }
-  }
+  constructor(private readonly userService: UserService) {}
 
   async register(createUserDto: CreateUserDto) {
     const user = await this.userService.createUser(createUserDto);
@@ -40,7 +34,7 @@ export class AuthService {
   }
 
   #generateLoginResponse(user: User) {
-    const accessToken = jwt.sign({ sub: user.id }, process.env.JWT_ACCESS_TOKEN_SECRET!, {
+    const accessToken = jwt.sign({ sub: user.id }, ENV.JWT_ACCESS_TOKEN_SECRET, {
       expiresIn: '10m',
     });
 

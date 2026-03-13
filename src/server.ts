@@ -5,14 +5,11 @@ import { createServer } from 'http';
 import 'reflect-metadata';
 import { AppDataSource } from './common/database/data-source';
 import { SocketServer } from './common/sockets/socket.server';
+import { ENV } from './common/utils/env';
 import { AuthRouter } from './modules/auth/auth.router';
 import { UserRouter } from './modules/user/user.router';
 
 async function main() {
-  if (!process.env.PORT) {
-    throw new Error('PORT is not set');
-  }
-
   await AppDataSource.initialize();
 
   const app: Express = express();
@@ -26,8 +23,8 @@ async function main() {
   app.use('/users', new UserRouter().getRouter());
   app.use('/auth', new AuthRouter().getRouter());
 
-  httpServer.listen(process.env.PORT, () => {
-    console.log(`Server is running on port ${process.env.PORT}!`);
+  httpServer.listen(ENV.PORT, () => {
+    console.log(`Server is running on port ${ENV.PORT}!`);
   });
 }
 
