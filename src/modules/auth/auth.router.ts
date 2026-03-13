@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { AppDataSource } from '../../common/database/data-source';
+import { authenticate } from '../../common/middlewares/auth.middleware';
 import { validate } from '../../common/middlewares/validate.middleware';
 import { User } from '../user/user.entity';
 import { UserService } from '../user/user.service';
@@ -25,6 +26,7 @@ export class AuthRouter {
     this.#router.post('/login', validate(loginUserSchema), this.#authController.login);
     this.#router.post('/refresh', this.#authController.refreshToken);
     this.#router.post('/logout', this.#authController.logout);
+    this.#router.get('/me', authenticate, this.#authController.me);
   }
 
   getRouter(): Router {

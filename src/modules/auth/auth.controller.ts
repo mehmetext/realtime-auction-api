@@ -45,4 +45,9 @@ export class AuthController {
 
     return res.status(204).send();
   };
+
+  me = async (req: Request, res: Response) => {
+    console.log(req.user);
+    return res.status(200).json({ message: 'Hello World' });
+  };
 }

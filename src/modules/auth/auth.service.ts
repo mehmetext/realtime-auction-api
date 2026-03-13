@@ -24,13 +24,13 @@ export class AuthService {
   }
 
   async login(loginUserDto: LoginUserDto) {
-    const user = await this.userService.getUserByEmail(loginUserDto.email);
+    const user = await this.userService.getUserByEmail(loginUserDto.body.email);
 
     if (!user) {
       throw new Error('Invalid Credentials');
     }
 
-    const isPasswordValid = await bcrypt.compare(loginUserDto.password, user.password);
+    const isPasswordValid = await bcrypt.compare(loginUserDto.body.password, user.password);
 
     if (!isPasswordValid) {
       throw new Error('Invalid Credentials');
