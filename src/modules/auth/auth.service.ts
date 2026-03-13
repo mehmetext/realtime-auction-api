@@ -1,17 +1,27 @@
 import bcrypt from 'bcryptjs';
+import { randomUUID } from 'crypto';
+import jwt from 'jsonwebtoken';
+import { redis } from '../../common/redis';
 import { CreateUserDto } from '../user/dto/create-user.dto';
-import { User } from '../user/user.entity';
 import { UserService } from '../user/user.service';
 import { LoginUserDto } from './dto/login-user.dto';
 
 export class AuthService {
-  constructor(private readonly userService: UserService) {}
-
-  async register(createUserDto: CreateUserDto): Promise<User> {
-    return this.userService.createUser(createUserDto);
+  constructor(private readonly userService: UserService) {
+    if (!process.env.JWT_ACCESS_TOKEN_SECRET) {
+      throw new Error('JWT_ACCESS_TOKEN_SECRET is not set');
+    }
+    if (!process.env.JWT_REFRESH_TOKEN_SECRET) {
+      throw new Error('JWT_REFRESH_TOKEN_SECRET is not set');
+    }
   }
 
-  async login(loginUserDto: LoginUserDto): Promise<User> {
+  async register(createUserDto: CreateUserDto) {
+    const user = await this.userService.createUser(createUserDto);
+    return this.login({ email: createUserDto.email, password: createUserDto.password });
+  }
+
+  async login(loginUserDto: LoginUserDto) {
     const user = await this.userService.getUserByEmail(loginUserDto.email);
 
     if (!user) {
@@ -24,6 +34,14 @@ export class AuthService {
       throw new Error('Invalid Credentials');
     }
 
-    return user;
+    const accessToken = jwt.sign({ userId: user.id }, process.env.JWT_ACCESS_TOKEN_SECRET!, {
+      expiresIn: '15m',
+    });
+
+    const refreshToken = randomUUID();
+
+    redis.set(`refresh-token:${user.id}`, refreshToken, 'EX', 60 * 60 * 24 * 7);
+
+    return { accessToken, refreshToken };
   }
 }
