@@ -3,8 +3,6 @@ import { BaseResponse } from '../../core/base-response';
 import { AppError } from '../errors';
 
 export const errorMiddleware = (err: Error, req: Request, res: Response, next: NextFunction) => {
-  console.error(err);
-
   if (err instanceof AppError) {
     const data = {
       message: err.message,
@@ -12,6 +10,8 @@ export const errorMiddleware = (err: Error, req: Request, res: Response, next: N
 
     return new BaseResponse(res).send(err.statusCode, 'error', data);
   }
+
+  console.error(err);
 
   const data = {
     message: 'Internal Server Error',

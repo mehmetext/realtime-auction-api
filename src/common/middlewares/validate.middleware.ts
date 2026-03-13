@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { ZodError, ZodObject } from 'zod';
+import { BaseResponse } from '../../core/base-response';
 
 export const validate =
   (schema: ZodObject<any>) => (req: Request, res: Response, next: NextFunction) => {
@@ -12,11 +13,17 @@ export const validate =
       next();
     } catch (error) {
       if (error instanceof ZodError) {
-        return res.status(400).json({
-          success: false,
+        const data = {
           message: error.issues.map((e) => e.message).join(', '),
-        });
+        };
+
+        return new BaseResponse(res).badRequest(data);
       }
-      return res.status(500).json({ success: false, message: 'Internal Server Error' });
+
+      const data = {
+        message: 'Internal Server Error',
+      };
+
+      return new BaseResponse(res).internalServerError(data);
     }
   };

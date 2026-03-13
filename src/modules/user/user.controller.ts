@@ -1,4 +1,6 @@
 import { Request, Response } from 'express';
+import { BadRequestError } from '../../common/errors';
+import { BaseResponse } from '../../core/base-response';
 import { UserService } from './user.service';
 
 export class UserController {
@@ -7,7 +9,7 @@ export class UserController {
   getUserById = async (req: Request, res: Response) => {
     const { id } = req.params;
     if (!id || typeof id !== 'string') {
-      throw new Error('User ID is required');
+      throw new BadRequestError('User ID is required');
     }
 
     const user = await this.userService.getUserById(id);
@@ -16,6 +18,6 @@ export class UserController {
       throw new Error('User not found');
     }
 
-    return res.status(200).json(user);
+    return new BaseResponse(res).ok(user);
   };
 }

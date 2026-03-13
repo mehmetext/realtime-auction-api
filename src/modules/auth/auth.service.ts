@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { randomUUID } from 'crypto';
 import jwt from 'jsonwebtoken';
+import { NotFoundError, UnauthorizedError } from '../../common/errors';
 import { ENV } from '../../core/env';
 import { redis } from '../../core/redis';
 import { CreateUserDto } from '../user/dto/create-user.dto';
@@ -21,13 +22,13 @@ export class AuthService {
     const user = await this.userService.getUserByEmail(loginUserDto.body.email);
 
     if (!user) {
-      throw new Error('Invalid Credentials');
+      throw new UnauthorizedError();
     }
 
     const isPasswordValid = await bcrypt.compare(loginUserDto.body.password, user.password);
 
     if (!isPasswordValid) {
-      throw new Error('Invalid Credentials');
+      throw new UnauthorizedError();
     }
 
     return this.#generateLoginResponse(user);
@@ -49,7 +50,7 @@ export class AuthService {
     const userId = await redis.get(`refresh-token:${refreshToken}`);
 
     if (!userId) {
-      throw new Error('Invalid Refresh Token');
+      throw new UnauthorizedError();
     }
 
     await redis.del(`refresh-token:${refreshToken}`);
@@ -57,7 +58,7 @@ export class AuthService {
     const user = await this.userService.getUserById(userId);
 
     if (!user) {
-      throw new Error('User not found');
+      throw new NotFoundError();
     }
 
     return this.#generateLoginResponse(user);

@@ -1,4 +1,6 @@
 import { Request, Response } from 'express';
+import { BadRequestError } from '../../common/errors';
+import { BaseResponse } from '../../core/base-response';
 import { AuthService } from './auth.service';
 
 export class AuthController {
@@ -8,11 +10,11 @@ export class AuthController {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ message: 'Email and password are required' });
+      throw new BadRequestError('Email and password are required');
     }
 
     const user = await this.authService.register({ email, password });
-    return res.status(201).json(user);
+    return new BaseResponse(res).created(user);
   };
 
   login = async (req: Request, res: Response) => {
@@ -20,35 +22,35 @@ export class AuthController {
       body: req.body,
     });
 
-    return res.status(200).json(result);
+    return new BaseResponse(res).ok(result);
   };
 
   refreshToken = async (req: Request, res: Response) => {
     const { refreshToken } = req.body;
 
     if (!refreshToken) {
-      throw new Error('Refresh token is required');
+      throw new BadRequestError('Refresh token is required');
     }
 
     const result = await this.authService.refreshToken(refreshToken);
 
-    return res.status(200).json(result);
+    return new BaseResponse(res).ok(result);
   };
 
   logout = async (req: Request, res: Response) => {
     const { refreshToken } = req.body;
 
     if (!refreshToken) {
-      throw new Error('Refresh token is required');
+      throw new BadRequestError('Refresh token is required');
     }
 
     await this.authService.logout(refreshToken);
 
-    return res.status(204).send();
+    return new BaseResponse(res).noContent();
   };
 
   me = async (req: Request, res: Response) => {
     console.log(req.user);
-    return res.status(200).json({ message: 'Hello World' });
+    return new BaseResponse(res).ok({ message: 'Hello World' });
   };
 }

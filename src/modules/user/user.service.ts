@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
+import { ConflictError, NotFoundError } from '../../common/errors';
 import { CreateUserDto } from './dto/create-user.dto';
 import { User } from './user.entity';
 
@@ -12,7 +13,7 @@ export class UserService {
     });
 
     if (existingUser) {
-      throw new Error('User already exists');
+      throw new ConflictError('User already exists');
     }
 
     const password = await bcrypt.hash(createUserDto.password, 10);
@@ -36,7 +37,7 @@ export class UserService {
   async updateUser(user: User): Promise<User> {
     const existingUser = await this.userRepository.findOne({ where: { id: user.id } });
     if (!existingUser) {
-      throw new Error('User not found');
+      throw new NotFoundError();
     }
     return this.userRepository.save(user);
   }
@@ -44,7 +45,7 @@ export class UserService {
   async deleteUser(id: string): Promise<void> {
     const existingUser = await this.userRepository.findOne({ where: { id } });
     if (!existingUser) {
-      throw new Error('User not found');
+      throw new NotFoundError();
     }
     await this.userRepository.softDelete(id);
   }
