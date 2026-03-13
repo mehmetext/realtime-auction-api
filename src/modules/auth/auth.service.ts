@@ -17,7 +17,7 @@ export class AuthService {
   }
 
   async register(createUserDto: CreateUserDto) {
-    const user = await this.userService.createUser(createUserDto);
+    await this.userService.createUser(createUserDto);
     return this.login({ email: createUserDto.email, password: createUserDto.password });
   }
 
