@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { User } from './user.entity';
@@ -14,9 +15,11 @@ export class UserService {
       throw new Error('User already exists');
     }
 
+    const password = await bcrypt.hash(createUserDto.password, 10);
+
     const user = this.userRepository.create({
       email: createUserDto.email,
-      password: createUserDto.password,
+      password,
     });
 
     return this.userRepository.save(user);
