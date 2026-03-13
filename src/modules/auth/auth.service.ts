@@ -35,7 +35,7 @@ export class AuthService {
   }
 
   #generateLoginResponse(user: User) {
-    const accessToken = jwt.sign({ sub: user.id }, ENV.JWT_ACCESS_TOKEN_SECRET, {
+    const accessToken = jwt.sign({ sub: user.id, role: user.role }, ENV.JWT_ACCESS_TOKEN_SECRET, {
       expiresIn: '10m',
     });
 

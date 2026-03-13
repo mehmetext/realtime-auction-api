@@ -1,7 +1,9 @@
 import { Router } from 'express';
+import { authenticate } from '../../common/middlewares/authenticate.middleware';
+import { userRoleMiddleware } from '../../common/middlewares/user-role.middleware';
 import { AppDataSource } from '../../core/database/data-source';
 import { UserController } from './user.controller';
-import { User } from './user.entity';
+import { User, UserRole } from './user.entity';
 import { UserService } from './user.service';
 
 export class UserRouter {
@@ -16,7 +18,12 @@ export class UserRouter {
   }
 
   initializeRoutes(): void {
-    this.#router.get('/:id', this.#userController.getUserById);
+    this.#router.get(
+      '/:id',
+      authenticate,
+      userRoleMiddleware(UserRole.ADMIN),
+      this.#userController.getUserById,
+    );
   }
 
   getRouter(): Router {

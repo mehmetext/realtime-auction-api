@@ -3,6 +3,7 @@ import 'dotenv/config';
 import express, { Express } from 'express';
 import { createServer } from 'http';
 import 'reflect-metadata';
+import { NotFoundError } from './common/errors';
 import { errorMiddleware } from './common/middlewares/error.middleware';
 import { AppDataSource } from './core/database/data-source';
 import { ENV } from './core/env';
@@ -24,6 +25,12 @@ async function main() {
   app.use('/users', new UserRouter().getRouter());
   app.use('/auth', new AuthRouter().getRouter());
 
+  // Route not found
+  app.use(() => {
+    throw new NotFoundError('Route not found');
+  });
+
+  // Error middleware
   app.use(errorMiddleware);
 
   httpServer.listen(ENV.PORT, () => {
