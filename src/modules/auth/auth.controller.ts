@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
-import { LoginUserDto } from './schemas/login-user.schema';
 
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -17,7 +16,9 @@ export class AuthController {
   };
 
   login = async (req: Request, res: Response) => {
-    const result = await this.authService.login(req.body as LoginUserDto);
+    const result = await this.authService.login({
+      body: req.body,
+    });
 
     return res.status(200).json(result);
   };

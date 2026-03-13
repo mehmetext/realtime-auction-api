@@ -58,6 +58,8 @@ export class AuthService {
       throw new Error('Invalid Refresh Token');
     }
 
+    await redis.del(`refresh-token:${refreshToken}`);
+
     const user = await this.userService.getUserById(userId);
 
     if (!user) {
