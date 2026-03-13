@@ -5,6 +5,7 @@ import { createServer } from 'http';
 import 'reflect-metadata';
 import { AppDataSource } from './common/database/data-source';
 import { SocketServer } from './common/sockets/socket.server';
+import { AuthRouter } from './modules/auth/auth.router';
 import { UserRouter } from './modules/user/user.router';
 
 async function main() {
@@ -23,6 +24,7 @@ async function main() {
   app.use(cors());
 
   app.use('/users', new UserRouter().getRouter());
+  app.use('/auth', new AuthRouter().getRouter());
 
   httpServer.listen(process.env.PORT, () => {
     console.log(`Server is running on port ${process.env.PORT}!`);

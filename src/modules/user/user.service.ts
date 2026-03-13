@@ -1,14 +1,24 @@
 import { Repository } from 'typeorm';
+import { CreateUserDto } from './dto/create-user.dto';
 import { User } from './user.entity';
 
 export class UserService {
   constructor(private readonly userRepository: Repository<User>) {}
 
-  async createUser(user: User): Promise<User> {
-    const existingUser = await this.userRepository.findOne({ where: { email: user.email } });
+  async createUser(createUserDto: CreateUserDto): Promise<User> {
+    const existingUser = await this.userRepository.findOne({
+      where: { email: createUserDto.email },
+    });
+
     if (existingUser) {
       throw new Error('User already exists');
     }
+
+    const user = this.userRepository.create({
+      email: createUserDto.email,
+      password: createUserDto.password,
+    });
+
     return this.userRepository.save(user);
   }
 

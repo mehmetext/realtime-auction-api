@@ -1,0 +1,28 @@
+import { Router } from 'express';
+import { AppDataSource } from '../../common/database/data-source';
+import { User } from '../user/user.entity';
+import { UserService } from '../user/user.service';
+import { AuthController } from './auth.controller';
+import { AuthService } from './auth.service';
+
+export class AuthRouter {
+  #router: Router;
+  #authController: AuthController;
+
+  constructor() {
+    this.#authController = new AuthController(
+      new AuthService(new UserService(AppDataSource.getRepository(User))),
+    );
+
+    this.#router = Router();
+    this.initializeRoutes();
+  }
+
+  initializeRoutes(): void {
+    this.#router.post('/register', this.#authController.register);
+  }
+
+  getRouter(): Router {
+    return this.#router;
+  }
+}
