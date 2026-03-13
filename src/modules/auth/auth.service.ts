@@ -40,16 +40,34 @@ export class AuthService {
   }
 
   #generateLoginResponse(user: User) {
-    const jti = randomUUID();
-
-    const accessToken = jwt.sign({ sub: user.id, jti }, process.env.JWT_ACCESS_TOKEN_SECRET!, {
+    const accessToken = jwt.sign({ sub: user.id }, process.env.JWT_ACCESS_TOKEN_SECRET!, {
       expiresIn: '15m',
     });
 
     const refreshToken = randomUUID();
 
-    redis.set(`refresh-token:${user.id}:${jti}`, refreshToken, 'EX', 60 * 60 * 24 * 7);
+    redis.set(`refresh-token:${refreshToken}`, user.id, 'EX', 60 * 60 * 24 * 7);
 
     return { accessToken, refreshToken, user };
+  }
+
+  async refreshToken(refreshToken: string) {
+    const userId = await redis.get(`refresh-token:${refreshToken}`);
+
+    if (!userId) {
+      throw new Error('Invalid Refresh Token');
+    }
+
+    const user = await this.userService.getUserById(userId);
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    return this.#generateLoginResponse(user);
+  }
+
+  async logout(refreshToken: string) {
+    await redis.del(`refresh-token:${refreshToken}`);
   }
 }

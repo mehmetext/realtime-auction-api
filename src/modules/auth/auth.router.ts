@@ -21,6 +21,8 @@ export class AuthRouter {
   initializeRoutes(): void {
     this.#router.post('/register', this.#authController.register);
     this.#router.post('/login', this.#authController.login);
+    this.#router.post('/refresh', this.#authController.refreshToken);
+    this.#router.post('/logout', this.#authController.logout);
   }
 
   getRouter(): Router {
