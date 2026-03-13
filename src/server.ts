@@ -4,6 +4,7 @@ import express, { Express } from 'express';
 import { createServer } from 'http';
 import 'reflect-metadata';
 import { AppDataSource } from './common/database/data-source';
+import { errorMiddleware } from './common/middlewares/error.middleware';
 import { SocketServer } from './common/sockets/socket.server';
 import { ENV } from './common/utils/env';
 import { AuthRouter } from './modules/auth/auth.router';
@@ -22,6 +23,8 @@ async function main() {
 
   app.use('/users', new UserRouter().getRouter());
   app.use('/auth', new AuthRouter().getRouter());
+
+  app.use(errorMiddleware);
 
   httpServer.listen(ENV.PORT, () => {
     console.log(`Server is running on port ${ENV.PORT}!`);
