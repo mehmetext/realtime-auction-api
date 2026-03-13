@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { AppDataSource } from '../../common/database/data-source';
-import { authenticate } from '../../common/middlewares/auth.middleware';
+import { authenticate } from '../../common/middlewares/authenticate.middleware';
 import { validate } from '../../common/middlewares/validate.middleware';
 import { User } from '../user/user.entity';
 import { UserService } from '../user/user.service';
