@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
 
@@ -10,6 +11,6 @@ export const AppDataSource = new DataSource({
   url: process.env.DATABASE_URL,
   synchronize: process.env.NODE_ENV === 'development',
   logging: process.env.NODE_ENV === 'development',
-  entities: [__dirname + '/../../modules/**/*.entity.{ts,js}'],
-  migrations: [__dirname + '/migrations/**/*.{ts,js}'],
+  entities: [__dirname + '/../../modules/**/*.entity{.ts,.js}'],
+  migrations: [__dirname + '/migrations/**/*{.ts,.js}'],
 });
