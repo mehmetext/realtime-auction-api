@@ -2,11 +2,11 @@
   "name": "realtime-auction-api",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "dist/server.js",
   "scripts": {
-    "dev": "tsx watch --watch src/server.ts",
+    "dev": "NODE_ENV=development tsx watch --watch src/server.ts",
     "build": "rm -rf dist && tsc",
-    "start": "node dist/server.js",
+    "start": "NODE_ENV=production node dist/server.js",
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "jest"
