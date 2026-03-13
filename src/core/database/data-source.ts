@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
-import { ENV } from '../utils/env';
+import { ENV } from '../../core/env';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',

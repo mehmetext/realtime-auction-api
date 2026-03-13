@@ -3,10 +3,10 @@ import 'dotenv/config';
 import express, { Express } from 'express';
 import { createServer } from 'http';
 import 'reflect-metadata';
-import { AppDataSource } from './common/database/data-source';
 import { errorMiddleware } from './common/middlewares/error.middleware';
-import { SocketServer } from './common/sockets/socket.server';
-import { ENV } from './common/utils/env';
+import { AppDataSource } from './core/database/data-source';
+import { ENV } from './core/env';
+import { SocketServer } from './core/socket.server';
 import { AuthRouter } from './modules/auth/auth.router';
 import { UserRouter } from './modules/user/user.router';
 

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { AppDataSource } from '../../common/database/data-source';
+import { AppDataSource } from '../../core/database/data-source';
 import { UserController } from './user.controller';
 import { User } from './user.entity';
 import { UserService } from './user.service';

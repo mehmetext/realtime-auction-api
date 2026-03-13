@@ -1,8 +1,8 @@
 import bcrypt from 'bcryptjs';
 import { randomUUID } from 'crypto';
 import jwt from 'jsonwebtoken';
-import { redis } from '../../common/redis';
-import { ENV } from '../../common/utils/env';
+import { ENV } from '../../core/env';
+import { redis } from '../../core/redis';
 import { CreateUserDto } from '../user/dto/create-user.dto';
 import { User } from '../user/user.entity';
 import { UserService } from '../user/user.service';
