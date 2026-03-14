@@ -53,4 +53,20 @@ export class AuctionController {
 
     return new BaseResponse(res).noContent();
   };
+
+  getBidsByAuctionId = async (req: Request, res: Response) => {
+    const bids = await this.auctionService.getBidsByAuctionId(req.params.id as string);
+
+    return new BaseResponse(res).ok(bids);
+  };
+
+  placeBid = async (req: Request, res: Response) => {
+    const bid = await this.auctionService.placeBid(
+      req.params.id as string,
+      req.user!.id,
+      req.body.amount,
+    );
+
+    return new BaseResponse(res).created(bid);
+  };
 }

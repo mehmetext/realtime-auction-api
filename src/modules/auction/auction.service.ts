@@ -1,6 +1,7 @@
 import { FindOptionsWhere, Repository } from 'typeorm';
-import { BadRequestError } from '../../common/errors';
+import { BadRequestError, NotFoundError } from '../../common/errors';
 import { redis } from '../../core/redis';
+import { Bid } from '../bid/bid.entity';
 import { Auction, AuctionStatus } from './auction.entity';
 import { AuctionQueue } from './auction.queue';
 import { CreateAuctionDto } from './schemas/create-auction.schema';
@@ -11,6 +12,7 @@ export class AuctionService {
   constructor(
     private readonly auctionRepository: Repository<Auction>,
     private readonly auctionQueue: AuctionQueue,
+    private readonly bidRepository: Repository<Bid>,
   ) {}
 
   async createAuction(createAuctionDto: CreateAuctionDto): Promise<Auction> {
@@ -157,5 +159,47 @@ export class AuctionService {
 
   async getAuctionsWithPagination(page: number, limit: number): Promise<Auction[]> {
     return this.auctionRepository.find({ skip: (page - 1) * limit, take: limit });
+  }
+
+  async getBidsByAuctionId(auctionId: string): Promise<Bid[]> {
+    return this.bidRepository.find({ where: { auction: { id: auctionId } } });
+  }
+
+  async placeBid(auctionId: string, userId: string, amount: number): Promise<Bid> {
+    const auction = await this.auctionRepository.findOne({ where: { id: auctionId } });
+
+    if (!auction) {
+      throw new NotFoundError('Auction not found');
+    }
+
+    if (auction.status !== AuctionStatus.ACTIVE) {
+      throw new BadRequestError('Auction is not active');
+    }
+
+    if (auction.endAt < new Date()) {
+      throw new BadRequestError('Auction has ended');
+    }
+
+    const currentPrice = await redis.get(`auction:price:${auctionId}`);
+
+    if (!currentPrice) {
+      throw new BadRequestError('Auction price not found');
+    }
+
+    if (amount <= Number(currentPrice)) {
+      throw new BadRequestError('Bid amount must be greater than the current price');
+    }
+
+    const bid = this.bidRepository.create({
+      auction: { id: auctionId },
+      user: { id: userId },
+      amount,
+    });
+
+    const savedBid = await this.bidRepository.save(bid);
+
+    await redis.set(`auction:price:${auctionId}`, amount);
+
+    return savedBid;
   }
 }

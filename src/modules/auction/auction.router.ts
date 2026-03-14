@@ -3,6 +3,7 @@ import { authenticate } from '../../common/middlewares/authenticate.middleware';
 import { userRoleMiddleware } from '../../common/middlewares/user-role.middleware';
 import { validate } from '../../common/middlewares/validate.middleware';
 import { AppDataSource } from '../../core/database/data-source';
+import { Bid } from '../bid/bid.entity';
 import { UserRole } from '../user/user.entity';
 import { AuctionController } from './auction.controller';
 import { Auction } from './auction.entity';
@@ -10,6 +11,7 @@ import { AuctionQueue } from './auction.queue';
 import { AuctionService } from './auction.service';
 import { createAuctionSchema } from './schemas/create-auction.schema';
 import { getAuctionSchema } from './schemas/get-auction.schema';
+import { placeBidSchema } from './schemas/place-bid.schema';
 import { updateAuctionSchema } from './schemas/update-auction.schema';
 
 export class AuctionRouter {
@@ -18,7 +20,11 @@ export class AuctionRouter {
 
   constructor() {
     this.#auctionController = new AuctionController(
-      new AuctionService(AppDataSource.getRepository(Auction), new AuctionQueue()),
+      new AuctionService(
+        AppDataSource.getRepository(Auction),
+        new AuctionQueue(),
+        AppDataSource.getRepository(Bid),
+      ),
     );
 
     this.#router = Router();
@@ -47,6 +53,13 @@ export class AuctionRouter {
       authenticate,
       userRoleMiddleware(UserRole.ADMIN),
       this.#auctionController.deleteAuction,
+    );
+    this.#router.get('/:id/bids', authenticate, this.#auctionController.getBidsByAuctionId);
+    this.#router.post(
+      '/:id/bids',
+      authenticate,
+      validate(placeBidSchema),
+      this.#auctionController.placeBid,
     );
   }
 
