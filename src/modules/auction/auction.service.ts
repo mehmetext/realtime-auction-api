@@ -18,8 +18,6 @@ export class AuctionService {
       endAt: createAuctionDto.body.endAt,
     });
 
-    await redis.set(`auction:price:${auction.id}`, auction.currentPrice);
-
     return this.auctionRepository.save(auction);
   }
 
@@ -52,6 +50,8 @@ export class AuctionService {
     const currentPrice = await redis.get(`auction:price:${auction.id}`);
     if (currentPrice) {
       auction.currentPrice = Number(currentPrice);
+    } else {
+      await redis.set(`auction:price:${auction.id}`, auction.currentPrice);
     }
 
     return auction;
