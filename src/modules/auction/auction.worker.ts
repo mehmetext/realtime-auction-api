@@ -4,6 +4,8 @@ import { SocketWorker } from '../../core/socket/socket.worker';
 import { AuctionService } from './auction.service';
 
 export class AuctionWorker {
+  private readonly ioEmitter = SocketWorker.getIOEmitter();
+
   constructor(private readonly auctionService: AuctionService) {
     const worker = new Worker('auction', this.work.bind(this), {
       connection: redis,
@@ -38,7 +40,8 @@ export class AuctionWorker {
     // 1. Son teklifi bul
     // 2. Auction'ı kapat
     await this.auctionService.endAuction(auctionId);
-    SocketWorker.getIOEmitter().to(`auction:${auctionId}`).emit('auction:ended', {
+
+    this.ioEmitter.to(`auction:${auctionId}`).emit('auction:ended', {
       /*  winnerId,
       finalPrice, */
     });
