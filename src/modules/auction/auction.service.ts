@@ -108,16 +108,22 @@ export class AuctionService {
     }
     if (updateAuctionDto.body.startAt) {
       updateData.startAt = updateAuctionDto.body.startAt;
-      await this.auctionQueue.cancelStartAuctionJob(id);
-      await this.auctionQueue.addStartAuctionJob(auction);
     }
     if (updateAuctionDto.body.endAt) {
       updateData.endAt = updateAuctionDto.body.endAt;
-      await this.auctionQueue.cancelEndAuctionJob(id);
-      await this.auctionQueue.addEndAuctionJob(auction);
     }
 
     const updatedAuction = this.auctionRepository.merge(auction, updateData);
+
+    if (updateAuctionDto.body.startAt) {
+      await this.auctionQueue.cancelStartAuctionJob(id);
+      await this.auctionQueue.addStartAuctionJob(updatedAuction);
+    }
+    if (updateAuctionDto.body.endAt) {
+      await this.auctionQueue.cancelEndAuctionJob(id);
+      await this.auctionQueue.addEndAuctionJob(updatedAuction);
+    }
+
     return this.auctionRepository.save(updatedAuction);
   }
 
