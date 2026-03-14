@@ -17,7 +17,7 @@ async function main() {
 
   const app: Express = express();
   const httpServer = createServer(app);
-  SocketServer.getInstance(httpServer);
+  SocketServer.initialize(httpServer);
 
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));

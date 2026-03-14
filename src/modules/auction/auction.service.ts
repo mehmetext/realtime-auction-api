@@ -1,6 +1,7 @@
 import { FindOptionsWhere, Repository } from 'typeorm';
 import { BadRequestError, NotFoundError } from '../../common/errors';
 import { redis } from '../../core/redis';
+import { SocketServer } from '../../core/socket.server';
 import { Bid } from '../bid/bid.entity';
 import { Auction, AuctionStatus } from './auction.entity';
 import { AuctionQueue } from './auction.queue';
@@ -243,7 +244,7 @@ export class AuctionService {
 
     await redis.set(`auction:price:${auctionId}`, amount);
 
-    // publish event to socket.io
+    SocketServer.getIO().to(`auction:${auctionId}`).emit('new-bid', savedBid);
 
     return savedBid;
   }
