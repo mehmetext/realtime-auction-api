@@ -93,6 +93,7 @@ export class AuctionService {
   async deleteAuction(id: string): Promise<void> {
     await this.auctionRepository.softDelete(id);
     await redis.del(`auction:price:${id}`);
+    await this.auctionQueue.cancelEndAuctionJob(id);
   }
 
   async getAuctionsCount(): Promise<number> {

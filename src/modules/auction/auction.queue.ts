@@ -21,4 +21,8 @@ export class AuctionQueue {
       },
     );
   }
+
+  async cancelEndAuctionJob(auctionId: string): Promise<void> {
+    await this.queue.remove(`end-auction-${auctionId}`);
+  }
 }
