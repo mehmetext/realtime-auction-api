@@ -15,10 +15,10 @@ export class Bid {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @ManyToOne(() => Auction, (auction) => auction.bids)
+  @ManyToOne(() => Auction, (auction) => auction.bids, { onDelete: 'CASCADE' })
   auction!: Auction;
 
-  @ManyToOne(() => User, (user) => user.bids)
+  @ManyToOne(() => User, (user) => user.bids, { onDelete: 'CASCADE' })
   user!: User;
 
   @Column('int')

@@ -40,13 +40,13 @@ export class Auction {
   @Column('enum', { enum: AuctionStatus })
   status!: AuctionStatus;
 
-  @ManyToOne(() => User, (user) => user.wonAuctions)
+  @ManyToOne(() => User, (user) => user.wonAuctions, { onDelete: 'CASCADE' })
   winner!: User;
 
-  @ManyToOne(() => User, (user) => user.auctions)
+  @ManyToOne(() => User, (user) => user.auctions, { onDelete: 'CASCADE' })
   seller!: User;
 
-  @OneToMany(() => Bid, (bid) => bid.auction)
+  @OneToMany(() => Bid, (bid) => bid.auction, { onDelete: 'CASCADE' })
   bids!: Bid[];
 
   @CreateDateColumn()

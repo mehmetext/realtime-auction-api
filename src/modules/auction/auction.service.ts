@@ -54,8 +54,32 @@ export class AuctionService {
   async getAuctionById(id: string): Promise<(Auction & { currentPrice: number }) | null> {
     const auction = await this.auctionRepository.findOne({
       where: { id },
-      relations: { bids: true },
+      relations: {
+        bids: {
+          user: true,
+        },
+      },
       order: { bids: { createdAt: 'DESC' } },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        startPrice: true,
+        startAt: true,
+        endAt: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+        bids: {
+          id: true,
+          createdAt: true,
+          updatedAt: true,
+          amount: true,
+          user: {
+            id: true,
+          },
+        },
+      },
     });
 
     if (!auction) {
@@ -162,7 +186,26 @@ export class AuctionService {
   }
 
   async getBidsByAuctionId(auctionId: string): Promise<Bid[]> {
-    return this.bidRepository.find({ where: { auction: { id: auctionId } } });
+    return this.bidRepository.find({
+      where: { auction: { id: auctionId } },
+      relations: {
+        user: true,
+      },
+      select: {
+        id: true,
+        createdAt: true,
+        updatedAt: true,
+        amount: true,
+        user: {
+          id: true,
+          email: true,
+          role: true,
+          balance: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      },
+    });
   }
 
   async placeBid(auctionId: string, userId: string, amount: number): Promise<Bid> {

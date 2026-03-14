@@ -27,10 +27,10 @@ export class User {
   password!: string;
 
   @Column('enum', { enum: UserRole, default: UserRole.USER })
-  role: UserRole = UserRole.USER;
+  role!: UserRole;
 
   @Column('int', { default: 0 })
-  balance: number = 0;
+  balance!: number;
 
   @OneToMany(() => Auction, (auction) => auction.seller)
   auctions!: Auction[];
