@@ -1,5 +1,6 @@
 import { Job, Worker } from 'bullmq';
 import { redis } from '../../core/redis';
+import { SocketWorker } from '../../core/socket/socket.worker';
 import { AuctionService } from './auction.service';
 
 export class AuctionWorker {
@@ -37,6 +38,10 @@ export class AuctionWorker {
     // 1. Son teklifi bul
     // 2. Auction'ı kapat
     await this.auctionService.endAuction(auctionId);
+    SocketWorker.getIOEmitter().to(`auction:${auctionId}`).emit('auction:ended', {
+      /*  winnerId,
+      finalPrice, */
+    });
     // 3. Email queue'ya ekle
     // 4. Redis'i temizle
   }

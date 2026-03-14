@@ -1,7 +1,7 @@
 import { FindOptionsWhere, Repository } from 'typeorm';
 import { BadRequestError, NotFoundError } from '../../common/errors';
 import { redis } from '../../core/redis';
-import { SocketServer } from '../../core/socket.server';
+import { SocketServer } from '../../core/socket/socket.server';
 import { Bid } from '../bid/bid.entity';
 import { Auction, AuctionStatus } from './auction.entity';
 import { AuctionQueue } from './auction.queue';

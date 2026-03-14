@@ -1,7 +1,7 @@
 import { createAdapter } from '@socket.io/redis-adapter';
 import { Server as HttpServer } from 'http';
 import { Server } from 'socket.io';
-import { redis } from './redis';
+import { redis } from '../redis';
 
 export class SocketServer {
   private static io: Server;

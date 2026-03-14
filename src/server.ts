@@ -7,7 +7,7 @@ import { NotFoundError } from './common/errors';
 import { errorMiddleware } from './common/middlewares/error.middleware';
 import { AppDataSource } from './core/database/data-source';
 import { ENV } from './core/env';
-import { SocketServer } from './core/socket.server';
+import { SocketServer } from './core/socket/socket.server';
 import { AuctionRouter } from './modules/auction/auction.router';
 import { AuthRouter } from './modules/auth/auth.router';
 import { UserRouter } from './modules/user/user.router';
