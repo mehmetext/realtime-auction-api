@@ -1,10 +1,10 @@
 import { Job, Worker } from 'bullmq';
 import { redis } from '../../core/redis';
-import { SocketWorker } from '../../core/socket/socket.worker';
+import { SocketEmitter } from '../../core/socket/socket.emitter';
 import { AuctionService } from './auction.service';
 
 export class AuctionWorker {
-  private readonly ioEmitter = SocketWorker.getIOEmitter();
+  private readonly ioEmitter = SocketEmitter.getIOEmitter();
 
   constructor(private readonly auctionService: AuctionService) {
     const worker = new Worker('auction', this.work.bind(this), {

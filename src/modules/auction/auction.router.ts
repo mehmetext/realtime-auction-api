@@ -9,6 +9,7 @@ import { AuctionController } from './auction.controller';
 import { Auction } from './auction.entity';
 import { AuctionQueue } from './auction.queue';
 import { AuctionService } from './auction.service';
+import { AuctionSocket } from './auction.socket';
 import { createAuctionSchema } from './schemas/create-auction.schema';
 import { getAuctionSchema } from './schemas/get-auction.schema';
 import { placeBidSchema } from './schemas/place-bid.schema';
@@ -19,16 +20,16 @@ export class AuctionRouter {
   #auctionController: AuctionController;
 
   constructor() {
-    this.#auctionController = new AuctionController(
-      new AuctionService(
-        AppDataSource.getRepository(Auction),
-        new AuctionQueue(),
-        AppDataSource.getRepository(Bid),
-      ),
+    const auctionService = new AuctionService(
+      AppDataSource.getRepository(Auction),
+      new AuctionQueue(),
+      AppDataSource.getRepository(Bid),
     );
+    this.#auctionController = new AuctionController(auctionService);
 
     this.#router = Router();
     this.initializeRoutes();
+    new AuctionSocket(auctionService);
   }
 
   initializeRoutes(): void {

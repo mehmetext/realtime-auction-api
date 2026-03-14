@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import 'reflect-metadata';
 import { AppDataSource } from './core/database/data-source';
-import { SocketWorker } from './core/socket/socket.worker';
+import { SocketEmitter } from './core/socket/socket.emitter';
 import { Auction } from './modules/auction/auction.entity';
 import { AuctionQueue } from './modules/auction/auction.queue';
 import { AuctionService } from './modules/auction/auction.service';
@@ -10,7 +10,7 @@ import { Bid } from './modules/bid/bid.entity';
 
 async function main() {
   await AppDataSource.initialize();
-  SocketWorker.initialize();
+  SocketEmitter.initialize();
 
   const auctionService = new AuctionService(
     AppDataSource.getRepository(Auction),

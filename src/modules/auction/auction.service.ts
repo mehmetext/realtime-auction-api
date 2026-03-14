@@ -1,7 +1,7 @@
 import { FindOptionsWhere, Repository } from 'typeorm';
 import { BadRequestError, NotFoundError } from '../../common/errors';
 import { redis } from '../../core/redis';
-import { SocketServer } from '../../core/socket/socket.server';
+import { SocketEmitter } from '../../core/socket/socket.emitter';
 import { Bid } from '../bid/bid.entity';
 import { Auction, AuctionStatus } from './auction.entity';
 import { AuctionQueue } from './auction.queue';
@@ -10,6 +10,8 @@ import { GetAuctionsDto } from './schemas/get-auctions.schema';
 import { UpdateAuctionDto } from './schemas/update-auction.schema';
 
 export class AuctionService {
+  private readonly ioEmitter = SocketEmitter.getIOEmitter();
+
   constructor(
     private readonly auctionRepository: Repository<Auction>,
     private readonly auctionQueue: AuctionQueue,
@@ -53,50 +55,55 @@ export class AuctionService {
   }
 
   async getAuctionById(id: string): Promise<(Auction & { currentPrice: number }) | null> {
-    const auction = await this.auctionRepository.findOne({
-      where: { id },
-      relations: {
-        bids: {
-          user: true,
-        },
-      },
-      order: { bids: { createdAt: 'DESC' } },
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        startPrice: true,
-        startAt: true,
-        endAt: true,
-        status: true,
-        createdAt: true,
-        updatedAt: true,
-        bids: {
-          id: true,
-          createdAt: true,
-          updatedAt: true,
-          amount: true,
-          user: {
-            id: true,
+    try {
+      const auction = await this.auctionRepository.findOne({
+        where: { id },
+        relations: {
+          bids: {
+            user: true,
           },
         },
-      },
-    });
+        order: { bids: { createdAt: 'DESC' } },
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          startPrice: true,
+          startAt: true,
+          endAt: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+          bids: {
+            id: true,
+            createdAt: true,
+            updatedAt: true,
+            amount: true,
+            user: {
+              id: true,
+            },
+          },
+        },
+      });
 
-    if (!auction) {
+      if (!auction) {
+        return null;
+      }
+
+      if (auction.bids && Array.isArray(auction.bids)) {
+        auction.bids = auction.bids.slice(0, 10);
+      }
+
+      const currentPrice = await redis.get(`auction:price:${auction.id}`);
+
+      return {
+        ...auction,
+        currentPrice: currentPrice ? Number(currentPrice) : auction.startPrice,
+      };
+    } catch (error) {
+      console.error('Error getting auction by id', error);
       return null;
     }
-
-    if (auction.bids && Array.isArray(auction.bids)) {
-      auction.bids = auction.bids.slice(0, 10);
-    }
-
-    const currentPrice = await redis.get(`auction:price:${auction.id}`);
-
-    return {
-      ...auction,
-      currentPrice: currentPrice ? Number(currentPrice) : auction.startPrice,
-    };
   }
 
   async startAuction(id: string): Promise<Auction | null> {
@@ -244,7 +251,7 @@ export class AuctionService {
 
     await redis.set(`auction:price:${auctionId}`, amount);
 
-    SocketServer.getIO().to(`auction:${auctionId}`).emit('new-bid', savedBid);
+    this.ioEmitter.of('/auctions').to(auctionId).emit('new-bid', savedBid);
 
     return savedBid;
   }

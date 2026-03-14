@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Realtime Auction API Test</title>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+      :root {
+        --bg: #1a1a2e;
+        --surface: #16213e;
+        --border: #0f3460;
+        --accent: #e94560;
+        --text: #eaeaea;
+        --muted: #a0a0a0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 24px;
+        line-height: 1.5;
+      }
+      h1 {
+        font-size: 1.5rem;
+        margin: 0 0 24px;
+        color: var(--accent);
+      }
+      h2 {
+        font-size: 1.1rem;
+        margin: 24px 0 12px;
+        color: var(--muted);
+      }
+      section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      input,
+      textarea,
+      select,
+      button {
+        font: inherit;
+        color: var(--text);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 8px 12px;
+        width: 100%;
+        margin-bottom: 12px;
+      }
+      textarea {
+        min-height: 80px;
+        resize: vertical;
+      }
+      button {
+        cursor: pointer;
+        background: var(--accent);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        width: auto;
+        padding: 10px 20px;
+        margin-bottom: 0;
+      }
+      button:hover {
+        opacity: 0.9;
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+      }
+      .row > * {
+        flex: 1 1 auto;
+        min-width: 120px;
+      }
+      .row button {
+        flex: 0 0 auto;
+      }
+      pre {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 12px;
+        margin: 12px 0 0;
+        font-size: 0.85rem;
+        overflow: auto;
+        max-height: 240px;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+      .block {
+        display: block;
+      }
+      .small {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      code {
+        background: var(--bg);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.9em;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Realtime Auction API Test</h1>
+
+    <section>
+      <h2>Config</h2>
+      <label for="baseUrl">Base URL</label>
+      <input
+        type="text"
+        id="baseUrl"
+        value="http://localhost:4000"
+        placeholder="http://localhost:4000"
+      />
+      <label for="accessToken">Access Token (login sonrası dönen token'ı buraya yapıştırın)</label>
+      <textarea
+        id="accessToken"
+        placeholder="Bearer olmadan sadece token'ı yapıştırın..."
+      ></textarea>
+    </section>
+
+    <section>
+      <h2>WebSocket (Socket.IO) – Auctions</h2>
+      <p class="small">
+        Bu sayfayı <strong>http://localhost:4000/api-test.html</strong> adresinden açın (Socket aynı
+        origin’de çalışır). Namespace: <code>/auctions</code>. Event'ler: <code>join-auction</code>,
+        <code>leave-auction</code>. Sunucudan: <code>error</code>, <code>new-bid</code>,
+        <code>auction:ended</code>.
+      </p>
+      <div class="row">
+        <span id="wsStatus" style="align-self: center; color: var(--muted)">Bağlı değil</span>
+        <button type="button" id="btnWsConnect">Bağlan</button>
+        <button type="button" id="btnWsDisconnect" disabled>Bağlantıyı kes</button>
+      </div>
+      <div class="row">
+        <div style="flex: 1 1 100%">
+          <label for="wsAuctionId">Auction ID (join / leave)</label>
+          <input type="text" id="wsAuctionId" placeholder="UUID" />
+        </div>
+        <button type="button" id="btnJoinAuction">Join auction</button>
+        <button type="button" id="btnLeaveAuction">Leave auction</button>
+      </div>
+      <label>Event log</label>
+      <pre id="wsLog">—</pre>
+    </section>
+
+    <section>
+      <h2>Auth</h2>
+      <div class="row">
+        <div>
+          <label for="regEmail">Register – Email</label>
+          <input type="email" id="regEmail" placeholder="test@example.com" />
+        </div>
+        <div>
+          <label for="regPassword">Password</label>
+          <input type="password" id="regPassword" placeholder="••••" />
+        </div>
+        <button type="button" id="btnRegister">Register</button>
+      </div>
+      <div class="row">
+        <div>
+          <label for="loginEmail">Login – Email</label>
+          <input type="email" id="loginEmail" placeholder="test@example.com" />
+        </div>
+        <div>
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="••••" />
+        </div>
+        <button type="button" id="btnLogin">Login</button>
+      </div>
+      <div class="row">
+        <div style="flex: 1 1 100%">
+          <label for="refreshToken">Refresh – refreshToken</label>
+          <input type="text" id="refreshToken" placeholder="Refresh token" />
+        </div>
+        <button type="button" id="btnRefresh">Refresh</button>
+      </div>
+      <div class="row">
+        <div style="flex: 1 1 100%">
+          <label for="logoutRefreshToken">Logout – refreshToken</label>
+          <input type="text" id="logoutRefreshToken" placeholder="Refresh token" />
+        </div>
+        <button type="button" id="btnLogout">Logout</button>
+      </div>
+      <div class="row">
+        <button type="button" id="btnMe">GET /auth/me</button>
+      </div>
+      <pre id="authResponse">—</pre>
+    </section>
+
+    <section>
+      <h2>Auctions</h2>
+      <div class="block">
+        <label>Create (Admin)</label>
+        <div class="row">
+          <input type="text" id="createTitle" placeholder="Title" />
+          <input type="text" id="createDescription" placeholder="Description" />
+          <input type="number" id="createStartPrice" placeholder="Start price" min="1" />
+        </div>
+        <div class="row">
+          <input type="datetime-local" id="createStartAt" />
+          <input type="datetime-local" id="createEndAt" />
+          <button type="button" id="btnCreateAuction">Create</button>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="listStatus">List – status (optional)</label>
+          <select id="listStatus">
+            <option value="">—</option>
+            <option value="pending">pending</option>
+            <option value="active">active</option>
+            <option value="ended">ended</option>
+          </select>
+        </div>
+        <button type="button" id="btnListAuctions">GET /auctions</button>
+      </div>
+      <div class="row">
+        <div style="flex: 1 1 100%">
+          <label for="auctionId">Auction ID (Get / Update / Delete / Bids)</label>
+          <input type="text" id="auctionId" placeholder="UUID" />
+        </div>
+        <button type="button" id="btnGetAuction">GET /auctions/:id</button>
+      </div>
+      <div class="row">
+        <input type="text" id="updateTitle" placeholder="Title (optional)" />
+        <input type="text" id="updateDescription" placeholder="Description (optional)" />
+        <input type="number" id="updateStartPrice" placeholder="Start price (optional)" min="1" />
+        <button type="button" id="btnUpdateAuction">PUT /auctions/:id</button>
+      </div>
+      <div class="row">
+        <button type="button" id="btnDeleteAuction">DELETE /auctions/:id</button>
+      </div>
+      <div class="row">
+        <button type="button" id="btnGetBids">GET /auctions/:id/bids</button>
+      </div>
+      <div class="row">
+        <input
+          type="number"
+          id="bidAmount"
+          placeholder="Bid amount"
+          min="1"
+          style="max-width: 140px"
+        />
+        <button type="button" id="btnPlaceBid">POST /auctions/:id/bids</button>
+      </div>
+      <pre id="auctionsResponse">—</pre>
+    </section>
+
+    <section>
+      <h2>Users</h2>
+      <div class="row">
+        <div style="flex: 1 1 100%">
+          <label for="userId">User ID</label>
+          <input type="text" id="userId" placeholder="UUID" />
+        </div>
+        <button type="button" id="btnGetUser">GET /users/:id</button>
+      </div>
+      <pre id="usersResponse">—</pre>
+    </section>
+
+    <script>
+      const baseUrlEl = document.getElementById('baseUrl');
+      const accessTokenEl = document.getElementById('accessToken');
+      const authResponseEl = document.getElementById('authResponse');
+      const auctionsResponseEl = document.getElementById('auctionsResponse');
+      const usersResponseEl = document.getElementById('usersResponse');
+      const wsStatusEl = document.getElementById('wsStatus');
+      const wsLogEl = document.getElementById('wsLog');
+
+      let auctionSocket = null;
+
+      function getBaseUrl() {
+        return baseUrlEl.value.replace(/\/$/, '');
+      }
+
+      function wsLog(msg, data = null) {
+        const line = [new Date().toISOString(), msg]
+          .concat(data != null ? [JSON.stringify(data)] : [])
+          .join(' ');
+        wsLogEl.textContent =
+          (wsLogEl.textContent === '—' ? '' : wsLogEl.textContent + '\n') + line;
+        wsLogEl.scrollTop = wsLogEl.scrollHeight;
+      }
+
+      function wsConnect() {
+        if (auctionSocket?.connected) return;
+        const base = getBaseUrl();
+        // Önce polling ile dene (websocket tek başına proxy/ortamda bazen fail ediyor)
+        auctionSocket = io(base + '/auctions', {
+          path: '/socket.io',
+          transports: ['polling', 'websocket'],
+          reconnection: true,
+          reconnectionAttempts: 3,
+        });
+        auctionSocket.on('connect', () => {
+          wsStatusEl.textContent = 'Bağlı';
+          document.getElementById('btnWsConnect').disabled = true;
+          document.getElementById('btnWsDisconnect').disabled = false;
+          wsLog('connect', { id: auctionSocket.id });
+        });
+        auctionSocket.on('disconnect', (reason) => {
+          wsStatusEl.textContent = 'Bağlı değil';
+          document.getElementById('btnWsConnect').disabled = false;
+          document.getElementById('btnWsDisconnect').disabled = true;
+          wsLog('disconnect', { reason });
+        });
+        auctionSocket.on('connect_error', (err) => {
+          wsLog('connect_error', { message: err.message });
+        });
+        auctionSocket.on('error', (msg) => {
+          wsLog('error (server)', { message: msg });
+        });
+        auctionSocket.on('new-bid', (payload) => {
+          wsLog('new-bid', payload);
+        });
+        auctionSocket.on('auction:ended', (payload) => {
+          wsLog('auction:ended', payload);
+        });
+      }
+
+      function wsDisconnect() {
+        if (auctionSocket) {
+          auctionSocket.removeAllListeners();
+          auctionSocket.disconnect();
+          auctionSocket = null;
+        }
+        wsStatusEl.textContent = 'Bağlı değil';
+        document.getElementById('btnWsConnect').disabled = false;
+        document.getElementById('btnWsDisconnect').disabled = true;
+      }
+
+      document.getElementById('btnWsConnect').onclick = wsConnect;
+      document.getElementById('btnWsDisconnect').onclick = wsDisconnect;
+      document.getElementById('btnJoinAuction').onclick = () => {
+        const id = document.getElementById('wsAuctionId').value.trim();
+        if (!id) {
+          wsLog('join-auction: Auction ID girin');
+          return;
+        }
+        if (!auctionSocket?.connected) {
+          wsLog("join-auction: Önce Bağlan'a tıklayın");
+          return;
+        }
+        auctionSocket.emit('join-auction', id);
+        wsLog('emit join-auction', { auctionId: id });
+      };
+      document.getElementById('btnLeaveAuction').onclick = () => {
+        const id = document.getElementById('wsAuctionId').value.trim();
+        if (!id) {
+          wsLog('leave-auction: Auction ID girin');
+          return;
+        }
+        if (!auctionSocket?.connected) {
+          wsLog("leave-auction: Önce Bağlan'a tıklayın");
+          return;
+        }
+        auctionSocket.emit('leave-auction', id);
+        wsLog('emit leave-auction', { auctionId: id });
+      };
+
+      function getHeaders(includeAuth = false) {
+        const h = { 'Content-Type': 'application/json' };
+        const token = (accessTokenEl.value || '').trim();
+        if (includeAuth && token) h['Authorization'] = 'Bearer ' + token;
+        return h;
+      }
+
+      async function request(method, path, body, needsAuth, responseEl) {
+        const url = getBaseUrl() + path;
+        const options = {
+          method,
+          headers: getHeaders(needsAuth),
+        };
+        if (body !== undefined) options.body = JSON.stringify(body);
+        try {
+          const res = await fetch(url, options);
+          let data;
+          const contentType = res.headers.get('content-type');
+          if (res.status === 204) {
+            data = '(204 No Content)';
+          } else if (contentType && contentType.includes('application/json')) {
+            data = await res.json();
+          } else {
+            data = await res.text();
+          }
+          const out = { status: res.status, statusText: res.statusText, data };
+          responseEl.textContent = JSON.stringify(out, null, 2);
+        } catch (err) {
+          responseEl.textContent = JSON.stringify({ error: err.message }, null, 2);
+        }
+      }
+
+      // Auth
+      document.getElementById('btnRegister').onclick = () => {
+        const email = document.getElementById('regEmail').value;
+        const password = document.getElementById('regPassword').value;
+        request('POST', '/auth/register', { email, password }, false, authResponseEl);
+      };
+      document.getElementById('btnLogin').onclick = async () => {
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        const url = getBaseUrl() + '/auth/login';
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json();
+          authResponseEl.textContent = JSON.stringify({ status: res.status, data }, null, 2);
+          if (data.data && data.data.accessToken) {
+            accessTokenEl.value = data.data.accessToken;
+          }
+        } catch (err) {
+          authResponseEl.textContent = JSON.stringify({ error: err.message }, null, 2);
+        }
+      };
+      document.getElementById('btnRefresh').onclick = async () => {
+        const refreshToken = document.getElementById('refreshToken').value;
+        const url = getBaseUrl() + '/auth/refresh';
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refreshToken }),
+          });
+          const data = await res.json();
+          authResponseEl.textContent = JSON.stringify({ status: res.status, data }, null, 2);
+          if (data.data && data.data.accessToken) accessTokenEl.value = data.data.accessToken;
+        } catch (err) {
+          authResponseEl.textContent = JSON.stringify({ error: err.message }, null, 2);
+        }
+      };
+      document.getElementById('btnLogout').onclick = () => {
+        const refreshToken = document.getElementById('logoutRefreshToken').value;
+        request('POST', '/auth/logout', { refreshToken }, false, authResponseEl);
+      };
+      document.getElementById('btnMe').onclick = () => {
+        request('GET', '/auth/me', undefined, true, authResponseEl);
+      };
+
+      // Auctions
+      document.getElementById('btnCreateAuction').onclick = () => {
+        const title = document.getElementById('createTitle').value;
+        const description = document.getElementById('createDescription').value;
+        const startPrice = Number(document.getElementById('createStartPrice').value);
+        const startAt = document.getElementById('createStartAt').value;
+        const endAt = document.getElementById('createEndAt').value;
+        if (!title || !description || !startPrice || !startAt || !endAt) {
+          auctionsResponseEl.textContent = JSON.stringify(
+            { error: 'Tüm alanları doldurun' },
+            null,
+            2,
+          );
+          return;
+        }
+        request(
+          'POST',
+          '/auctions',
+          {
+            title,
+            description,
+            startPrice,
+            startAt: new Date(startAt).toISOString(),
+            endAt: new Date(endAt).toISOString(),
+          },
+          true,
+          auctionsResponseEl,
+        );
+      };
+      document.getElementById('btnListAuctions').onclick = () => {
+        const status = document.getElementById('listStatus').value;
+        const path = status ? '/auctions?status=' + encodeURIComponent(status) : '/auctions';
+        request('GET', path, undefined, false, auctionsResponseEl);
+      };
+      document.getElementById('btnGetAuction').onclick = () => {
+        const id = document.getElementById('auctionId').value.trim();
+        if (!id) {
+          auctionsResponseEl.textContent = JSON.stringify({ error: 'Auction ID girin' }, null, 2);
+          return;
+        }
+        request('GET', '/auctions/' + id, undefined, false, auctionsResponseEl);
+      };
+      document.getElementById('btnUpdateAuction').onclick = () => {
+        const id = document.getElementById('auctionId').value.trim();
+        if (!id) {
+          auctionsResponseEl.textContent = JSON.stringify({ error: 'Auction ID girin' }, null, 2);
+          return;
+        }
+        const body = {};
+        const title = document.getElementById('updateTitle').value;
+        const description = document.getElementById('updateDescription').value;
+        const startPrice = document.getElementById('updateStartPrice').value;
+        if (title) body.title = title;
+        if (description) body.description = description;
+        if (startPrice) body.startPrice = Number(startPrice);
+        request(
+          'PUT',
+          '/auctions/' + id,
+          Object.keys(body).length ? body : undefined,
+          true,
+          auctionsResponseEl,
+        );
+      };
+      document.getElementById('btnDeleteAuction').onclick = () => {
+        const id = document.getElementById('auctionId').value.trim();
+        if (!id) {
+          auctionsResponseEl.textContent = JSON.stringify({ error: 'Auction ID girin' }, null, 2);
+          return;
+        }
+        request('DELETE', '/auctions/' + id, undefined, true, auctionsResponseEl);
+      };
+      document.getElementById('btnGetBids').onclick = () => {
+        const id = document.getElementById('auctionId').value.trim();
+        if (!id) {
+          auctionsResponseEl.textContent = JSON.stringify({ error: 'Auction ID girin' }, null, 2);
+          return;
+        }
+        request('GET', '/auctions/' + id + '/bids', undefined, true, auctionsResponseEl);
+      };
+      document.getElementById('btnPlaceBid').onclick = () => {
+        const id = document.getElementById('auctionId').value.trim();
+        const amount = Number(document.getElementById('bidAmount').value);
+        if (!id) {
+          auctionsResponseEl.textContent = JSON.stringify({ error: 'Auction ID girin' }, null, 2);
+          return;
+        }
+        if (!amount || amount < 1) {
+          auctionsResponseEl.textContent = JSON.stringify(
+            { error: 'Amount girin (>= 1)' },
+            null,
+            2,
+          );
+          return;
+        }
+        request('POST', '/auctions/' + id + '/bids', { amount }, true, auctionsResponseEl);
+      };
+
+      // Users
+      document.getElementById('btnGetUser').onclick = () => {
+        const id = document.getElementById('userId').value.trim();
+        if (!id) {
+          usersResponseEl.textContent = JSON.stringify({ error: 'User ID girin' }, null, 2);
+          return;
+        }
+        request('GET', '/users/' + id, undefined, true, usersResponseEl);
+      };
+
+      // Sayfa sunucudan açıldıysa Base URL = origin (Socket aynı origin için)
+      if (window.location.protocol !== 'file:') {
+        baseUrlEl.value = window.location.origin;
+      }
+    </script>
+  </body>
+</html>

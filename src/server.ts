@@ -2,6 +2,7 @@ import cors from 'cors';
 import 'dotenv/config';
 import express, { Express } from 'express';
 import { createServer } from 'http';
+import path from 'path';
 import 'reflect-metadata';
 import { NotFoundError } from './common/errors';
 import { errorMiddleware } from './common/middlewares/error.middleware';
@@ -11,6 +12,7 @@ import { SocketServer } from './core/socket/socket.server';
 import { AuctionRouter } from './modules/auction/auction.router';
 import { AuthRouter } from './modules/auth/auth.router';
 import { UserRouter } from './modules/user/user.router';
+import { SocketEmitter } from './core/socket/socket.emitter';
 
 async function main() {
   await AppDataSource.initialize();
@@ -18,6 +20,7 @@ async function main() {
   const app: Express = express();
   const httpServer = createServer(app);
   SocketServer.initialize(httpServer);
+  SocketEmitter.initialize();
 
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
@@ -26,6 +29,11 @@ async function main() {
   app.use('/users', new UserRouter().getRouter());
   app.use('/auth', new AuthRouter().getRouter());
   app.use('/auctions', new AuctionRouter().getRouter());
+
+  // API test sayfası (Socket.IO aynı origin'den çalışsın diye)
+  app.get('/api-test.html', (_req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'api-test.html'));
+  });
 
   // Route not found
   app.use(() => {
