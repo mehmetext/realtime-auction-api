@@ -96,7 +96,14 @@ export class AuctionService {
       return null;
     }
 
+    const shouldUpdateStartAt =
+      Boolean(updateAuctionDto.body.startAt) && auction.status === AuctionStatus.PENDING;
+
+    const shouldUpdateEndAt =
+      Boolean(updateAuctionDto.body.endAt) && auction.status !== AuctionStatus.ENDED;
+
     const updateData: Partial<Auction> = {};
+
     if (updateAuctionDto.body.title) {
       updateData.title = updateAuctionDto.body.title;
     }
@@ -106,20 +113,20 @@ export class AuctionService {
     if (updateAuctionDto.body.startPrice) {
       updateData.startPrice = updateAuctionDto.body.startPrice;
     }
-    if (updateAuctionDto.body.startAt) {
-      updateData.startAt = updateAuctionDto.body.startAt;
+    if (shouldUpdateStartAt) {
+      updateData.startAt = updateAuctionDto.body.startAt!;
     }
-    if (updateAuctionDto.body.endAt) {
-      updateData.endAt = updateAuctionDto.body.endAt;
+    if (shouldUpdateEndAt) {
+      updateData.endAt = updateAuctionDto.body.endAt!;
     }
 
     const updatedAuction = this.auctionRepository.merge(auction, updateData);
 
-    if (updateAuctionDto.body.startAt) {
+    if (shouldUpdateStartAt) {
       await this.auctionQueue.cancelStartAuctionJob(id);
       await this.auctionQueue.addStartAuctionJob(updatedAuction);
     }
-    if (updateAuctionDto.body.endAt) {
+    if (shouldUpdateEndAt) {
       await this.auctionQueue.cancelEndAuctionJob(id);
       await this.auctionQueue.addEndAuctionJob(updatedAuction);
     }
