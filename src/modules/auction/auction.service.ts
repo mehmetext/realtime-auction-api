@@ -79,9 +79,6 @@ export class AuctionService {
     if (updateAuctionDto.body.endAt) {
       updateData.endAt = updateAuctionDto.body.endAt;
     }
-    if (updateAuctionDto.body.status) {
-      updateData.status = updateAuctionDto.body.status;
-    }
 
     const updatedAuction = this.auctionRepository.merge(auction, updateData);
     return this.auctionRepository.save(updatedAuction);
