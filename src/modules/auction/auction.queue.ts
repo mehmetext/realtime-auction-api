@@ -16,7 +16,7 @@ export class AuctionQueue {
       'start-auction',
       { auctionId: auction.id },
       {
-        delay: new Date(auction.startAt).getTime() - Date.now(),
+        delay: Math.max(0, new Date(auction.startAt).getTime() - Date.now()),
         jobId: `start-auction-${auction.id}`,
         removeOnComplete: true,
         removeOnFail: false,
@@ -34,7 +34,7 @@ export class AuctionQueue {
       'end-auction',
       { auctionId: auction.id },
       {
-        delay: new Date(auction.endAt).getTime() - Date.now(),
+        delay: Math.max(0, new Date(auction.endAt).getTime() - Date.now()),
         jobId: `end-auction-${auction.id}`,
         removeOnComplete: true,
         removeOnFail: false,

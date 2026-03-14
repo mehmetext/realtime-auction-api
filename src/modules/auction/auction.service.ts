@@ -38,7 +38,12 @@ export class AuctionService {
       where.status = getAuctionsDto.query.status;
     }
 
-    const auctions = await this.auctionRepository.find({ where });
+    const auctions = await this.auctionRepository.find({
+      where,
+      order: {
+        createdAt: 'DESC',
+      },
+    });
 
     return auctions;
   }
@@ -72,6 +77,15 @@ export class AuctionService {
       return null;
     }
     auction.status = AuctionStatus.ACTIVE;
+    return this.auctionRepository.save(auction);
+  }
+
+  async endAuction(id: string): Promise<Auction | null> {
+    const auction = await this.auctionRepository.findOne({ where: { id } });
+    if (!auction) {
+      return null;
+    }
+    auction.status = AuctionStatus.ENDED;
     return this.auctionRepository.save(auction);
   }
 

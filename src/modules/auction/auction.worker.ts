@@ -36,6 +36,7 @@ export class AuctionWorker {
     console.log('endAuction', auctionId);
     // 1. Son teklifi bul
     // 2. Auction'ı kapat
+    await this.auctionService.endAuction(auctionId);
     // 3. Email queue'ya ekle
     // 4. Redis'i temizle
   }

@@ -6,8 +6,17 @@ import { AuctionQueue } from './modules/auction/auction.queue';
 import { AuctionService } from './modules/auction/auction.service';
 import { AuctionWorker } from './modules/auction/auction.worker';
 
-const auctionService = new AuctionService(AppDataSource.getRepository(Auction), new AuctionQueue());
+async function main() {
+  await AppDataSource.initialize();
 
-new AuctionWorker(auctionService);
+  const auctionService = new AuctionService(
+    AppDataSource.getRepository(Auction),
+    new AuctionQueue(),
+  );
 
-console.log('Worker is running!');
+  new AuctionWorker(auctionService);
+
+  console.log('Worker is running!');
+}
+
+main();
