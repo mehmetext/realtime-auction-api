@@ -1,6 +1,9 @@
-import { Repository } from 'typeorm';
+import { FindOptionsWhere, Repository } from 'typeorm';
+import { redis } from '../../core/redis';
 import { Auction } from './auction.entity';
 import { CreateAuctionDto } from './schemas/create-auction.schema';
+import { GetAuctionsDto } from './schemas/get-auctions.schema';
+import { UpdateAuctionDto } from './schemas/update-auction.schema';
 
 export class AuctionService {
   constructor(private readonly auctionRepository: Repository<Auction>) {}
@@ -15,6 +18,86 @@ export class AuctionService {
       endAt: createAuctionDto.body.endAt,
     });
 
+    await redis.set(`auction:price:${auction.id}`, auction.currentPrice);
+
     return this.auctionRepository.save(auction);
+  }
+
+  async getAuctions(getAuctionsDto: GetAuctionsDto): Promise<Auction[]> {
+    const where: FindOptionsWhere<Auction> = {};
+    if (getAuctionsDto.query.status) {
+      where.status = getAuctionsDto.query.status;
+    }
+
+    const auctions = await this.auctionRepository.find({ where });
+
+    return auctions;
+  }
+
+  async getAuctionById(id: string): Promise<Auction | null> {
+    const auction = await this.auctionRepository.findOne({
+      where: { id },
+      relations: { bids: true },
+      order: { bids: { createdAt: 'DESC' } },
+    });
+
+    if (!auction) {
+      return null;
+    }
+
+    if (auction.bids && Array.isArray(auction.bids)) {
+      auction.bids = auction.bids.slice(0, 10);
+    }
+
+    const currentPrice = await redis.get(`auction:price:${auction.id}`);
+    if (currentPrice) {
+      auction.currentPrice = Number(currentPrice);
+    }
+
+    return auction;
+  }
+
+  async updateAuction(id: string, updateAuctionDto: UpdateAuctionDto): Promise<Auction | null> {
+    const auction = await this.auctionRepository.findOne({ where: { id } });
+
+    if (!auction) {
+      return null;
+    }
+
+    const updateData: Partial<Auction> = {};
+    if (updateAuctionDto.body.title) {
+      updateData.title = updateAuctionDto.body.title;
+    }
+    if (updateAuctionDto.body.description) {
+      updateData.description = updateAuctionDto.body.description;
+    }
+    if (updateAuctionDto.body.startPrice) {
+      updateData.startPrice = updateAuctionDto.body.startPrice;
+    }
+    if (updateAuctionDto.body.startAt) {
+      updateData.startAt = updateAuctionDto.body.startAt;
+    }
+    if (updateAuctionDto.body.endAt) {
+      updateData.endAt = updateAuctionDto.body.endAt;
+    }
+    if (updateAuctionDto.body.status) {
+      updateData.status = updateAuctionDto.body.status;
+    }
+
+    const updatedAuction = this.auctionRepository.merge(auction, updateData);
+    return this.auctionRepository.save(updatedAuction);
+  }
+
+  async deleteAuction(id: string): Promise<void> {
+    await this.auctionRepository.softDelete(id);
+    await redis.del(`auction:price:${id}`);
+  }
+
+  async getAuctionsCount(): Promise<number> {
+    return this.auctionRepository.count();
+  }
+
+  async getAuctionsWithPagination(page: number, limit: number): Promise<Auction[]> {
+    return this.auctionRepository.find({ skip: (page - 1) * limit, take: limit });
   }
 }
