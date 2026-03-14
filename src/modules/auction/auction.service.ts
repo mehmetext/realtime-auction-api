@@ -200,6 +200,8 @@ export class AuctionService {
 
     await redis.set(`auction:price:${auctionId}`, amount);
 
+    // publish event to socket.io
+
     return savedBid;
   }
 }
