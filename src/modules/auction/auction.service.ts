@@ -107,6 +107,12 @@ export class AuctionService {
       throw new BadRequestError('Auction end time can only be updated when the status is ended');
     }
 
+    if (updateAuctionDto.body.startPrice && auction.status !== AuctionStatus.PENDING) {
+      throw new BadRequestError(
+        'Auction start price can only be updated when the status is pending',
+      );
+    }
+
     const updateData: Partial<Auction> = {};
     if (updateAuctionDto.body.title) {
       updateData.title = updateAuctionDto.body.title;
