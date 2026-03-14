@@ -1,8 +1,9 @@
 import { Job, Worker } from 'bullmq';
 import { redis } from '../../core/redis';
+import { AuctionService } from './auction.service';
 
 export class AuctionWorker {
-  constructor() {
+  constructor(private readonly auctionService: AuctionService) {
     const worker = new Worker('auction', this.work.bind(this), {
       connection: redis,
     });
@@ -19,9 +20,16 @@ export class AuctionWorker {
       case 'end-auction':
         await this.endAuction(job.data.auctionId);
         break;
+      case 'start-auction':
+        await this.startAuction(job.data.auctionId);
+        break;
       default:
         throw new Error('Invalid job name');
     }
+  }
+
+  async startAuction(auctionId: string) {
+    await this.auctionService.startAuction(auctionId);
   }
 
   async endAuction(auctionId: string) {

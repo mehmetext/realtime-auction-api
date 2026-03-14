@@ -1,7 +1,13 @@
 import 'dotenv/config';
 import 'reflect-metadata';
+import { AppDataSource } from './core/database/data-source';
+import { Auction } from './modules/auction/auction.entity';
+import { AuctionQueue } from './modules/auction/auction.queue';
+import { AuctionService } from './modules/auction/auction.service';
 import { AuctionWorker } from './modules/auction/auction.worker';
 
-new AuctionWorker();
+const auctionService = new AuctionService(AppDataSource.getRepository(Auction), new AuctionQueue());
+
+new AuctionWorker(auctionService);
 
 console.log('Worker is running!');

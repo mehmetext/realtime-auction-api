@@ -11,6 +11,24 @@ export class AuctionQueue {
     });
   }
 
+  async addStartAuctionJob(auction: Auction): Promise<void> {
+    await this.queue.add(
+      'start-auction',
+      { auctionId: auction.id },
+      {
+        delay: new Date(auction.startAt).getTime() - Date.now(),
+        jobId: `start-auction-${auction.id}`,
+        removeOnComplete: true,
+        removeOnFail: false,
+        attempts: 3,
+        backoff: {
+          type: 'exponential',
+          delay: 1000,
+        },
+      },
+    );
+  }
+
   async addEndAuctionJob(auction: Auction): Promise<void> {
     await this.queue.add(
       'end-auction',
@@ -31,5 +49,9 @@ export class AuctionQueue {
 
   async cancelEndAuctionJob(auctionId: string): Promise<void> {
     await this.queue.remove(`end-auction-${auctionId}`);
+  }
+
+  async cancelStartAuctionJob(auctionId: string): Promise<void> {
+    await this.queue.remove(`start-auction-${auctionId}`);
   }
 }

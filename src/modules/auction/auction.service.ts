@@ -24,6 +24,7 @@ export class AuctionService {
 
     const savedAuction = await this.auctionRepository.save(auction);
 
+    await this.auctionQueue.addStartAuctionJob(savedAuction);
     await this.auctionQueue.addEndAuctionJob(savedAuction);
 
     await redis.set(`auction:price:${savedAuction.id}`, savedAuction.startPrice);
@@ -65,6 +66,15 @@ export class AuctionService {
     };
   }
 
+  async startAuction(id: string): Promise<Auction | null> {
+    const auction = await this.auctionRepository.findOne({ where: { id } });
+    if (!auction) {
+      return null;
+    }
+    auction.status = AuctionStatus.ACTIVE;
+    return this.auctionRepository.save(auction);
+  }
+
   async updateAuction(id: string, updateAuctionDto: UpdateAuctionDto): Promise<Auction | null> {
     const auction = await this.auctionRepository.findOne({ where: { id } });
 
@@ -97,6 +107,7 @@ export class AuctionService {
     await this.auctionRepository.softDelete(id);
     await redis.del(`auction:price:${id}`);
     await this.auctionQueue.cancelEndAuctionJob(id);
+    await this.auctionQueue.cancelStartAuctionJob(id);
   }
 
   async getAuctionsCount(): Promise<number> {
