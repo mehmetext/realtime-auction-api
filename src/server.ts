@@ -8,6 +8,7 @@ import { errorMiddleware } from './common/middlewares/error.middleware';
 import { AppDataSource } from './core/database/data-source';
 import { ENV } from './core/env';
 import { SocketServer } from './core/socket.server';
+import { AuctionRouter } from './modules/auction/auction.router';
 import { AuthRouter } from './modules/auth/auth.router';
 import { UserRouter } from './modules/user/user.router';
 
@@ -24,6 +25,7 @@ async function main() {
 
   app.use('/users', new UserRouter().getRouter());
   app.use('/auth', new AuthRouter().getRouter());
+  app.use('/auctions', new AuctionRouter().getRouter());
 
   // Route not found
   app.use(() => {

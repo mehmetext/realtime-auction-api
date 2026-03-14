@@ -16,8 +16,15 @@ export class AuctionQueue {
       'end-auction',
       { auctionId: auction.id },
       {
-        delay: auction.endAt.getTime() - Date.now(),
+        delay: new Date(auction.endAt).getTime() - Date.now(),
         jobId: `end-auction-${auction.id}`,
+        removeOnComplete: true,
+        removeOnFail: false,
+        attempts: 3,
+        backoff: {
+          type: 'exponential',
+          delay: 1000,
+        },
       },
     );
   }

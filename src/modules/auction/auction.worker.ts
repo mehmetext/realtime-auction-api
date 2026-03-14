@@ -3,8 +3,14 @@ import { redis } from '../../core/redis';
 
 export class AuctionWorker {
   constructor() {
-    new Worker('auction', this.work, {
+    const worker = new Worker('auction', this.work.bind(this), {
       connection: redis,
+    });
+
+    console.log('Auction worker is running!');
+
+    worker.on('failed', (job, error) => {
+      console.log('Job failed', job?.id, error);
     });
   }
 

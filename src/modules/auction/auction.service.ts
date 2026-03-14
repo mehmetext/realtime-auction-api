@@ -1,6 +1,6 @@
 import { FindOptionsWhere, Repository } from 'typeorm';
 import { redis } from '../../core/redis';
-import { Auction } from './auction.entity';
+import { Auction, AuctionStatus } from './auction.entity';
 import { AuctionQueue } from './auction.queue';
 import { CreateAuctionDto } from './schemas/create-auction.schema';
 import { GetAuctionsDto } from './schemas/get-auctions.schema';
@@ -19,13 +19,16 @@ export class AuctionService {
       startPrice: createAuctionDto.body.startPrice,
       startAt: createAuctionDto.body.startAt,
       endAt: createAuctionDto.body.endAt,
+      status: AuctionStatus.PENDING,
     });
 
-    await this.auctionQueue.addEndAuctionJob(auction);
+    const savedAuction = await this.auctionRepository.save(auction);
 
-    await redis.set(`auction:price:${auction.id}`, auction.startPrice);
+    await this.auctionQueue.addEndAuctionJob(savedAuction);
 
-    return this.auctionRepository.save(auction);
+    await redis.set(`auction:price:${savedAuction.id}`, savedAuction.startPrice);
+
+    return savedAuction;
   }
 
   async getAuctions(getAuctionsDto: GetAuctionsDto): Promise<Auction[]> {
