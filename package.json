@@ -5,8 +5,10 @@
   "main": "dist/server.js",
   "scripts": {
     "dev": "NODE_ENV=development tsx watch --include src src/server.ts",
+    "dev:worker": "NODE_ENV=development tsx watch --include src src/worker.ts",
     "build": "rm -rf dist && tsc",
     "start": "NODE_ENV=production node dist/server.js",
+    "start:worker": "NODE_ENV=production node dist/worker.js",
     "typeorm": "typeorm-ts-node-commonjs -d src/common/database/data-source.ts",
     "m:gen": "f() { name=\"$1\"; if [ \"$1\" = \"--\" ]; then name=\"$2\"; fi; npm run typeorm migration:generate src/common/database/migrations/\"$name\"; }; f",
     "m:run": "npm run typeorm migration:run",
@@ -21,10 +23,11 @@
   "packageManager": "pnpm@10.28.0",
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "bullmq": "^5.71.0",
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
-    "ioredis": "^5.10.0",
+    "ioredis": "^5.9.3",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.20.0",
     "reflect-metadata": "^0.2.2",
