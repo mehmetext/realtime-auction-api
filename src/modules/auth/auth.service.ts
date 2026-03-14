@@ -35,8 +35,10 @@ export class AuthService {
   }
 
   async #generateLoginResponse(user: User) {
+    const isDevelopment = ENV.NODE_ENV === 'development';
+
     const accessToken = jwt.sign({ sub: user.id }, ENV.JWT_ACCESS_TOKEN_SECRET, {
-      expiresIn: '10m',
+      expiresIn: isDevelopment ? '15d' : '10m',
     });
 
     const refreshToken = randomUUID();
@@ -54,7 +56,7 @@ export class AuthService {
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     });
-    redisPipeline.expire(`user:${user.id}`, 60 * 15); // 5 minutes after access token
+    redisPipeline.expire(`user:${user.id}`, isDevelopment ? 60 * 60 * 24 * 15 : 60 * 15); // 5 minutes after access token
     redisPipeline.exec();
 
     return { accessToken, refreshToken, user: userWithoutPassword };
