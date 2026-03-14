@@ -1,4 +1,5 @@
 import { FindOptionsWhere, Repository } from 'typeorm';
+import { BadRequestError } from '../../common/errors';
 import { redis } from '../../core/redis';
 import { Auction, AuctionStatus } from './auction.entity';
 import { AuctionQueue } from './auction.queue';
@@ -96,14 +97,17 @@ export class AuctionService {
       return null;
     }
 
-    const shouldUpdateStartAt =
-      Boolean(updateAuctionDto.body.startAt) && auction.status === AuctionStatus.PENDING;
+    if (updateAuctionDto.body.startAt && auction.status !== AuctionStatus.PENDING) {
+      throw new BadRequestError(
+        'Auction start time can only be updated when the status is pending',
+      );
+    }
 
-    const shouldUpdateEndAt =
-      Boolean(updateAuctionDto.body.endAt) && auction.status !== AuctionStatus.ENDED;
+    if (updateAuctionDto.body.endAt && auction.status !== AuctionStatus.ENDED) {
+      throw new BadRequestError('Auction end time can only be updated when the status is ended');
+    }
 
     const updateData: Partial<Auction> = {};
-
     if (updateAuctionDto.body.title) {
       updateData.title = updateAuctionDto.body.title;
     }
@@ -113,20 +117,20 @@ export class AuctionService {
     if (updateAuctionDto.body.startPrice) {
       updateData.startPrice = updateAuctionDto.body.startPrice;
     }
-    if (shouldUpdateStartAt) {
-      updateData.startAt = updateAuctionDto.body.startAt!;
+    if (updateAuctionDto.body.startAt) {
+      updateData.startAt = updateAuctionDto.body.startAt;
     }
-    if (shouldUpdateEndAt) {
-      updateData.endAt = updateAuctionDto.body.endAt!;
+    if (updateAuctionDto.body.endAt) {
+      updateData.endAt = updateAuctionDto.body.endAt;
     }
 
     const updatedAuction = this.auctionRepository.merge(auction, updateData);
 
-    if (shouldUpdateStartAt) {
+    if (updateAuctionDto.body.startAt) {
       await this.auctionQueue.cancelStartAuctionJob(id);
       await this.auctionQueue.addStartAuctionJob(updatedAuction);
     }
-    if (shouldUpdateEndAt) {
+    if (updateAuctionDto.body.endAt) {
       await this.auctionQueue.cancelEndAuctionJob(id);
       await this.auctionQueue.addEndAuctionJob(updatedAuction);
     }
