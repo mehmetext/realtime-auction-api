@@ -5,6 +5,7 @@ import { Auction } from './modules/auction/auction.entity';
 import { AuctionQueue } from './modules/auction/auction.queue';
 import { AuctionService } from './modules/auction/auction.service';
 import { AuctionWorker } from './modules/auction/auction.worker';
+import { Bid } from './modules/bid/bid.entity';
 
 async function main() {
   await AppDataSource.initialize();
@@ -12,6 +13,7 @@ async function main() {
   const auctionService = new AuctionService(
     AppDataSource.getRepository(Auction),
     new AuctionQueue(),
+    AppDataSource.getRepository(Bid),
   );
 
   new AuctionWorker(auctionService);

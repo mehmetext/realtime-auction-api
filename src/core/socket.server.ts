@@ -1,5 +1,7 @@
+import { createAdapter } from '@socket.io/redis-adapter';
 import { Server as HttpServer } from 'http';
 import { Server } from 'socket.io';
+import { redis } from './redis';
 
 export class SocketServer {
   private static io: Server;
@@ -19,6 +21,9 @@ export class SocketServer {
           methods: ['GET', 'POST'],
         },
       });
+
+      const redisAdapter = createAdapter(redis, redis.duplicate());
+      SocketServer.io.adapter(redisAdapter);
     }
     return SocketServer.instance;
   }
