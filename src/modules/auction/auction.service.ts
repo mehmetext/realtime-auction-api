@@ -13,10 +13,11 @@ export class AuctionService {
       title: createAuctionDto.body.title,
       description: createAuctionDto.body.description,
       startPrice: createAuctionDto.body.startPrice,
-      currentPrice: createAuctionDto.body.startPrice,
       startAt: createAuctionDto.body.startAt,
       endAt: createAuctionDto.body.endAt,
     });
+
+    await redis.set(`auction:price:${auction.id}`, auction.startPrice);
 
     return this.auctionRepository.save(auction);
   }
@@ -32,7 +33,7 @@ export class AuctionService {
     return auctions;
   }
 
-  async getAuctionById(id: string): Promise<Auction | null> {
+  async getAuctionById(id: string): Promise<(Auction & { currentPrice: number }) | null> {
     const auction = await this.auctionRepository.findOne({
       where: { id },
       relations: { bids: true },
@@ -48,13 +49,11 @@ export class AuctionService {
     }
 
     const currentPrice = await redis.get(`auction:price:${auction.id}`);
-    if (currentPrice) {
-      auction.currentPrice = Number(currentPrice);
-    } else {
-      await redis.set(`auction:price:${auction.id}`, auction.currentPrice);
-    }
 
-    return auction;
+    return {
+      ...auction,
+      currentPrice: currentPrice ? Number(currentPrice) : auction.startPrice,
+    };
   }
 
   async updateAuction(id: string, updateAuctionDto: UpdateAuctionDto): Promise<Auction | null> {

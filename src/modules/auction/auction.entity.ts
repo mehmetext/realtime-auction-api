@@ -31,9 +31,6 @@ export class Auction {
   @Column('int')
   startPrice!: number;
 
-  @Column('int')
-  currentPrice!: number;
-
   @Column('timestamp')
   startAt!: Date;
 
