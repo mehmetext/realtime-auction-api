@@ -18,7 +18,7 @@ export class AuctionService {
     private readonly bidRepository: Repository<Bid>,
   ) {}
 
-  async createAuction(createAuctionDto: CreateAuctionDto): Promise<Auction> {
+  async createAuction(createAuctionDto: CreateAuctionDto, sellerId: string): Promise<Auction> {
     const auction = this.auctionRepository.create({
       title: createAuctionDto.body.title,
       description: createAuctionDto.body.description,
@@ -26,6 +26,7 @@ export class AuctionService {
       startAt: createAuctionDto.body.startAt,
       endAt: createAuctionDto.body.endAt,
       status: AuctionStatus.PENDING,
+      seller: { id: sellerId },
     });
 
     const savedAuction = await this.auctionRepository.save(auction);
@@ -63,6 +64,7 @@ export class AuctionService {
             user: true,
           },
           winner: true,
+          seller: true,
         },
         order: { bids: { createdAt: 'DESC' } },
         select: {
@@ -76,6 +78,14 @@ export class AuctionService {
           createdAt: true,
           updatedAt: true,
           winner: {
+            id: true,
+            email: true,
+            role: true,
+            balance: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+          seller: {
             id: true,
             email: true,
             role: true,

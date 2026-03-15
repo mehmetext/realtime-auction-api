@@ -7,9 +7,12 @@ export class AuctionController {
   constructor(private readonly auctionService: AuctionService) {}
 
   createAuction = async (req: Request, res: Response) => {
-    const auction = await this.auctionService.createAuction({
-      body: req.body,
-    });
+    const auction = await this.auctionService.createAuction(
+      {
+        body: req.body,
+      },
+      req.user!.id,
+    );
 
     return new BaseResponse(res).created(auction);
   };
