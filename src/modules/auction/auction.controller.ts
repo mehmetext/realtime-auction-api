@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { NotFoundError } from '../../common/errors';
 import { BaseResponse } from '../../core/base-response';
+import { AuctionStatus } from './auction.entity';
 import { AuctionService } from './auction.service';
 
 export class AuctionController {
@@ -19,7 +20,10 @@ export class AuctionController {
 
   getAuctions = async (req: Request, res: Response) => {
     const auctions = await this.auctionService.getAuctions({
-      query: req.query,
+      query: {
+        status: req.query.status as AuctionStatus,
+        page: Number(req.query.page),
+      },
     });
 
     return new BaseResponse(res).ok(auctions);
