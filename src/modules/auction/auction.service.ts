@@ -255,4 +255,23 @@ export class AuctionService {
 
     return savedBid;
   }
+
+  async getLastBid(auctionId: string): Promise<Bid | null> {
+    return this.bidRepository.findOne({
+      relations: {
+        user: true,
+      },
+      select: {
+        id: true,
+        createdAt: true,
+        updatedAt: true,
+        amount: true,
+        user: {
+          id: true,
+        },
+      },
+      where: { auction: { id: auctionId } },
+      order: { createdAt: 'DESC' },
+    });
+  }
 }

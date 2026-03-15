@@ -37,15 +37,34 @@ export class AuctionWorker {
 
   async endAuction(auctionId: string) {
     console.log('endAuction', auctionId);
-    // 1. Son teklifi bul
-    // 2. Auction'ı kapat
+
+    const auction = await this.auctionService.getAuctionById(auctionId);
+    if (!auction) {
+      throw new Error('Auction not found');
+    }
+
+    // 1. Close auction
     await this.auctionService.endAuction(auctionId);
 
-    this.ioEmitter.to(`auction:${auctionId}`).emit('auction:ended', {
-      /*  winnerId,
-      finalPrice, */
-    });
-    // 3. Email queue'ya ekle
-    // 4. Redis'i temizle
+    // 2. Get last bid
+    const lastBid = await this.auctionService.getLastBid(auctionId);
+
+    this.ioEmitter
+      .of('/auctions')
+      .to(auctionId)
+      .emit(
+        'auction:ended',
+        lastBid
+          ? {
+              winnerId: lastBid?.user.id,
+              finalPrice: lastBid?.amount,
+            }
+          : null,
+      );
+    // 3. Add email job to queue
+    console.log('add email job to queue', auctionId);
+
+    // 4. Clear redis
+    await redis.del(`auction:price:${auctionId}`);
   }
 }
