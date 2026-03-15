@@ -1,6 +1,6 @@
 import { FindOptionsWhere, Repository } from 'typeorm';
 import { BadRequestError, NotFoundError } from '../../common/errors';
-import { redis } from '../../core/redis';
+import { redis, redlock } from '../../core/redis';
 import { SocketEmitter } from '../../core/socket/socket.emitter';
 import { Bid } from '../bid/bid.entity';
 import { Auction, AuctionStatus } from './auction.entity';
@@ -241,43 +241,49 @@ export class AuctionService {
   }
 
   async placeBid(auctionId: string, userId: string, amount: number): Promise<Bid> {
-    const auction = await this.auctionRepository.findOne({ where: { id: auctionId } });
+    const lock = await redlock.lock(`auction:${auctionId}`, 5000);
 
-    if (!auction) {
-      throw new NotFoundError('Auction not found');
+    try {
+      const auction = await this.auctionRepository.findOne({ where: { id: auctionId } });
+
+      if (!auction) {
+        throw new NotFoundError('Auction not found');
+      }
+
+      if (auction.status !== AuctionStatus.ACTIVE) {
+        throw new BadRequestError('Auction is not active');
+      }
+
+      if (auction.endAt < new Date()) {
+        throw new BadRequestError('Auction has ended');
+      }
+
+      const currentPrice = await redis.get(`auction:price:${auctionId}`);
+
+      if (!currentPrice) {
+        throw new BadRequestError('Auction price not found');
+      }
+
+      if (amount <= Number(currentPrice)) {
+        throw new BadRequestError('Bid amount must be greater than the current price');
+      }
+
+      const bid = this.bidRepository.create({
+        auction: { id: auctionId },
+        user: { id: userId },
+        amount,
+      });
+
+      const savedBid = await this.bidRepository.save(bid);
+
+      await redis.set(`auction:price:${auctionId}`, amount);
+
+      this.ioEmitter.of('/auctions').to(auctionId).emit('new-bid', savedBid);
+
+      return savedBid;
+    } finally {
+      await lock.unlock();
     }
-
-    if (auction.status !== AuctionStatus.ACTIVE) {
-      throw new BadRequestError('Auction is not active');
-    }
-
-    if (auction.endAt < new Date()) {
-      throw new BadRequestError('Auction has ended');
-    }
-
-    const currentPrice = await redis.get(`auction:price:${auctionId}`);
-
-    if (!currentPrice) {
-      throw new BadRequestError('Auction price not found');
-    }
-
-    if (amount <= Number(currentPrice)) {
-      throw new BadRequestError('Bid amount must be greater than the current price');
-    }
-
-    const bid = this.bidRepository.create({
-      auction: { id: auctionId },
-      user: { id: userId },
-      amount,
-    });
-
-    const savedBid = await this.bidRepository.save(bid);
-
-    await redis.set(`auction:price:${auctionId}`, amount);
-
-    this.ioEmitter.of('/auctions').to(auctionId).emit('new-bid', savedBid);
-
-    return savedBid;
   }
 
   async getLastBid(auctionId: string): Promise<Bid | null> {
