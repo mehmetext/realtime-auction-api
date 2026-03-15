@@ -13,6 +13,7 @@ import { AuctionService } from './auction.service';
 import { AuctionSocket } from './auction.socket';
 import { createAuctionSchema } from './schemas/create-auction.schema';
 import { getAuctionSchema } from './schemas/get-auction.schema';
+import { getAuctionsSchema } from './schemas/get-auctions.schema';
 import { getBidsByAuctionIdSchema } from './schemas/get-bids-by-auction-id.schema';
 import { placeBidSchema } from './schemas/place-bid.schema';
 import { updateAuctionSchema } from './schemas/update-auction.schema';
@@ -42,7 +43,7 @@ export class AuctionRouter {
       validate(createAuctionSchema),
       this.#auctionController.createAuction,
     );
-    this.#router.get('/', this.#auctionController.getAuctions);
+    this.#router.get('/', validate(getAuctionsSchema), this.#auctionController.getAuctions);
     this.#router.get('/:id', validate(getAuctionSchema), this.#auctionController.getAuctionById);
     this.#router.put(
       '/:id',
