@@ -3,7 +3,6 @@ import 'dotenv/config';
 import express, { Express } from 'express';
 import helmet from 'helmet';
 import { createServer } from 'http';
-import path from 'path';
 import 'reflect-metadata';
 import { NotFoundError } from './common/errors';
 import { errorMiddleware } from './common/middlewares/error.middleware';
@@ -35,11 +34,6 @@ async function main() {
   app.use('/users', new UserRouter().getRouter());
   app.use('/auth', new AuthRouter().getRouter());
   app.use('/auctions', new AuctionRouter().getRouter());
-
-  // API test sayfası (Socket.IO aynı origin'den çalışsın diye)
-  app.get('/api-test.html', (_req, res) => {
-    res.sendFile(path.join(__dirname, '..', 'api-test.html'));
-  });
 
   // Route not found
   app.use(() => {
