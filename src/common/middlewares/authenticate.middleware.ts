@@ -23,7 +23,7 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
 
     const userFromRedis = await redis.hgetall(`user:${decoded.sub}`);
 
-    if (!userFromRedis) {
+    if (!userFromRedis || Object.keys(userFromRedis).length === 0) {
       throw new UnauthorizedError();
     }
 
