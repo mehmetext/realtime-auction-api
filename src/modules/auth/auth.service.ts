@@ -57,7 +57,7 @@ export class AuthService {
       updatedAt: user.updatedAt,
     });
     redisPipeline.expire(`user:${user.id}`, isDevelopment ? 60 * 60 * 24 * 15 : 60 * 15); // 5 minutes after access token
-    redisPipeline.exec();
+    await redisPipeline.exec();
 
     return { accessToken, refreshToken, user: userWithoutPassword };
   }
