@@ -4,7 +4,11 @@ export const bidRateLimit = rateLimit({
   windowMs: 60 * 1000,
   limit: 10,
   message: {
-    message: 'Too many bids, please try again later',
+    success: false,
+    data: {
+      message: 'Too many bids, please try again in 1 minute',
+    },
+    timestamp: new Date().toISOString(),
   },
   standardHeaders: true,
   legacyHeaders: false,
@@ -15,7 +19,11 @@ export default rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 100,
   message: {
-    message: 'Too many requests, please try again later',
+    success: false,
+    data: {
+      message: 'Too many requests, please try again in 15 minutes',
+    },
+    timestamp: new Date().toISOString(),
   },
   standardHeaders: true,
   legacyHeaders: false,
