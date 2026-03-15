@@ -6,13 +6,14 @@ import path from 'path';
 import 'reflect-metadata';
 import { NotFoundError } from './common/errors';
 import { errorMiddleware } from './common/middlewares/error.middleware';
+import rateLimit from './common/utils/rate-limit';
 import { AppDataSource } from './core/database/data-source';
 import { ENV } from './core/env';
+import { SocketEmitter } from './core/socket/socket.emitter';
 import { SocketServer } from './core/socket/socket.server';
 import { AuctionRouter } from './modules/auction/auction.router';
 import { AuthRouter } from './modules/auth/auth.router';
 import { UserRouter } from './modules/user/user.router';
-import { SocketEmitter } from './core/socket/socket.emitter';
 
 async function main() {
   await AppDataSource.initialize();
@@ -25,6 +26,7 @@ async function main() {
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
   app.use(cors());
+  app.use(rateLimit);
 
   app.use('/users', new UserRouter().getRouter());
   app.use('/auth', new AuthRouter().getRouter());

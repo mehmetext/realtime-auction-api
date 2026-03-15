@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { authenticate } from '../../common/middlewares/authenticate.middleware';
 import { userRoleMiddleware } from '../../common/middlewares/user-role.middleware';
 import { validate } from '../../common/middlewares/validate.middleware';
+import { bidRateLimit } from '../../common/utils/rate-limit';
 import { AppDataSource } from '../../core/database/data-source';
 import { Bid } from '../bid/bid.entity';
 import { UserRole } from '../user/user.entity';
@@ -59,6 +60,7 @@ export class AuctionRouter {
     this.#router.post(
       '/:id/bids',
       authenticate,
+      bidRateLimit,
       validate(placeBidSchema),
       this.#auctionController.placeBid,
     );
