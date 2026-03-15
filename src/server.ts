@@ -7,6 +7,7 @@ import path from 'path';
 import 'reflect-metadata';
 import { NotFoundError } from './common/errors';
 import { errorMiddleware } from './common/middlewares/error.middleware';
+import { requestIdMiddleware } from './common/middlewares/request-id.middleware';
 import rateLimit from './common/utils/rate-limit';
 import { AppDataSource } from './core/database/data-source';
 import { ENV } from './core/env';
@@ -29,6 +30,7 @@ async function main() {
   app.use(cors());
   app.use(helmet());
   app.use(rateLimit);
+  app.use(requestIdMiddleware);
 
   app.use('/users', new UserRouter().getRouter());
   app.use('/auth', new AuthRouter().getRouter());
