@@ -40,8 +40,6 @@ export class AuctionWorker {
   }
 
   async endAuction(auctionId: string) {
-    console.log('endAuction', auctionId);
-
     const auction = await this.auctionService.getAuctionById(auctionId);
     if (!auction) {
       throw new Error('Auction not found');

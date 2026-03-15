@@ -292,6 +292,11 @@ export class AuctionService {
         amount: true,
         user: {
           id: true,
+          email: true,
+          role: true,
+          balance: true,
+          createdAt: true,
+          updatedAt: true,
         },
       },
       where: { auction: { id: auctionId } },
