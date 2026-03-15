@@ -251,7 +251,10 @@ export class AuctionService {
     const lock = await redlock.acquire([`auction:${auctionId}`], 5000);
 
     try {
-      const auction = await this.auctionRepository.findOne({ where: { id: auctionId } });
+      const auction = await this.auctionRepository.findOne({
+        where: { id: auctionId },
+        relations: { seller: true },
+      });
 
       if (!auction) {
         throw new NotFoundError('Auction not found');
