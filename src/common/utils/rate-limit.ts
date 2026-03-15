@@ -1,4 +1,4 @@
-import { rateLimit } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 
 export const bidRateLimit = rateLimit({
   windowMs: 60 * 1000,
@@ -8,7 +8,7 @@ export const bidRateLimit = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => req.ip ?? '',
+  keyGenerator: (req) => ipKeyGenerator(req.ip ?? ''),
 });
 
 export default rateLimit({
@@ -19,5 +19,5 @@ export default rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => req.ip ?? '',
+  keyGenerator: (req) => ipKeyGenerator(req.ip ?? ''),
 });
