@@ -3,7 +3,8 @@ import { AuctionStatus } from '../auction.entity';
 
 export const getAuctionsSchema = z.object({
   query: z.object({
-    status: z.enum(AuctionStatus).optional(),
+    status: z.enum(AuctionStatus, 'Invalid status').optional(),
+    page: z.coerce.number('Invalid page').min(1).default(1),
   }),
 });
 

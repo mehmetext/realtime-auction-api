@@ -39,20 +39,29 @@ export class AuctionService {
     return savedAuction;
   }
 
-  async getAuctions(getAuctionsDto: GetAuctionsDto): Promise<Auction[]> {
+  async getAuctions(getAuctionsDto: GetAuctionsDto) {
     const where: FindOptionsWhere<Auction> = {};
     if (getAuctionsDto.query.status) {
       where.status = getAuctionsDto.query.status;
     }
 
-    const auctions = await this.auctionRepository.find({
+    const [auctions, total] = await this.auctionRepository.findAndCount({
       where,
       order: {
         createdAt: 'DESC',
       },
+      skip: (getAuctionsDto.query.page - 1) * 10,
+      take: 10,
     });
 
-    return auctions;
+    return {
+      auctions,
+      meta: {
+        total,
+        page: Number(getAuctionsDto.query.page),
+        limit: 10,
+      },
+    };
   }
 
   async getAuctionById(id: string): Promise<(Auction & { currentPrice: number }) | null> {
@@ -213,10 +222,6 @@ export class AuctionService {
 
   async getAuctionsCount(): Promise<number> {
     return this.auctionRepository.count();
-  }
-
-  async getAuctionsWithPagination(page: number, limit: number): Promise<Auction[]> {
-    return this.auctionRepository.find({ skip: (page - 1) * limit, take: limit });
   }
 
   async getBidsByAuctionId(auctionId: string): Promise<Bid[]> {
