@@ -16,7 +16,7 @@ export class EmailQueue {
       { email, subject, text },
       {
         delay: 1000,
-        jobId: `send-email-${email}`,
+        jobId: `send-email-${email}-${Date.now()}`,
         removeOnComplete: true,
         removeOnFail: false,
         attempts: 3,
