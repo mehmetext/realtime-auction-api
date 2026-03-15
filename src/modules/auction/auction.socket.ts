@@ -66,6 +66,12 @@ export class AuctionSocket {
         }
 
         await socket.join(auctionId);
+
+        socket.emit('state', {
+          currentPrice: auction.currentPrice,
+          endAt: auction.endAt,
+          status: auction.status,
+        });
       });
 
       socket.on('leave-auction', (auctionId) => {

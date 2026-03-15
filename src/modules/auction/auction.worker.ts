@@ -37,6 +37,8 @@ export class AuctionWorker {
 
   async startAuction(auctionId: string) {
     await this.auctionService.startAuction(auctionId);
+
+    this.ioEmitter.of('/auctions').to(auctionId).emit('started');
   }
 
   async endAuction(auctionId: string) {
