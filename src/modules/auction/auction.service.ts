@@ -241,7 +241,7 @@ export class AuctionService {
   }
 
   async placeBid(auctionId: string, userId: string, amount: number): Promise<Bid> {
-    const lock = await redlock.lock(`auction:${auctionId}`, 5000);
+    const lock = await redlock.acquire([`auction:${auctionId}`], 5000);
 
     try {
       const auction = await this.auctionRepository.findOne({ where: { id: auctionId } });
@@ -282,7 +282,7 @@ export class AuctionService {
 
       return savedBid;
     } finally {
-      await lock.unlock();
+      await (lock as unknown as { release(): Promise<unknown> }).release();
     }
   }
 
