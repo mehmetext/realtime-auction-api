@@ -62,7 +62,10 @@ export class AuctionController {
   };
 
   getBidsByAuctionId = async (req: Request, res: Response) => {
-    const bids = await this.auctionService.getBidsByAuctionId(req.params.id as string);
+    const bids = await this.auctionService.getBidsByAuctionId({
+      params: { id: req.params.id as string },
+      query: { page: Number(req.query.page) },
+    });
 
     return new BaseResponse(res).ok(bids);
   };

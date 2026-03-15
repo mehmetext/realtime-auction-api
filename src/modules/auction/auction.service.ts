@@ -7,6 +7,7 @@ import { Auction, AuctionStatus } from './auction.entity';
 import { AuctionQueue } from './auction.queue';
 import { CreateAuctionDto } from './schemas/create-auction.schema';
 import { GetAuctionsDto } from './schemas/get-auctions.schema';
+import { GetBidsByAuctionIdDto } from './schemas/get-bids-by-auction-id.schema';
 import { UpdateAuctionDto } from './schemas/update-auction.schema';
 
 export class AuctionService {
@@ -224,9 +225,9 @@ export class AuctionService {
     return this.auctionRepository.count();
   }
 
-  async getBidsByAuctionId(auctionId: string): Promise<Bid[]> {
-    return this.bidRepository.find({
-      where: { auction: { id: auctionId } },
+  async getBidsByAuctionId(getBidsByAuctionIdDto: GetBidsByAuctionIdDto) {
+    const [bids, total] = await this.bidRepository.findAndCount({
+      where: { auction: { id: getBidsByAuctionIdDto.params.id } },
       relations: {
         user: true,
       },
@@ -244,7 +245,18 @@ export class AuctionService {
           updatedAt: true,
         },
       },
+      skip: (getBidsByAuctionIdDto.query.page - 1) * 10,
+      take: 10,
     });
+
+    return {
+      bids,
+      meta: {
+        total,
+        page: Number(getBidsByAuctionIdDto.query.page),
+        limit: 10,
+      },
+    };
   }
 
   async placeBid(auctionId: string, userId: string, amount: number): Promise<Bid> {
