@@ -62,6 +62,7 @@ export class AuctionService {
           bids: {
             user: true,
           },
+          winner: true,
         },
         order: { bids: { createdAt: 'DESC' } },
         select: {
@@ -74,6 +75,14 @@ export class AuctionService {
           status: true,
           createdAt: true,
           updatedAt: true,
+          winner: {
+            id: true,
+            email: true,
+            role: true,
+            balance: true,
+            createdAt: true,
+            updatedAt: true,
+          },
           bids: {
             id: true,
             createdAt: true,
@@ -81,6 +90,11 @@ export class AuctionService {
             amount: true,
             user: {
               id: true,
+              email: true,
+              role: true,
+              balance: true,
+              createdAt: true,
+              updatedAt: true,
             },
           },
         },
