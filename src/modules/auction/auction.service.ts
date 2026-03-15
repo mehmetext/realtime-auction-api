@@ -161,8 +161,10 @@ export class AuctionService {
       );
     }
 
-    if (updateAuctionDto.body.endAt && auction.status !== AuctionStatus.ENDED) {
-      throw new BadRequestError('Auction end time can only be updated when the status is ended');
+    if (updateAuctionDto.body.endAt && auction.status === AuctionStatus.ENDED) {
+      throw new BadRequestError(
+        'Auction end time can only be updated when the status is not ended',
+      );
     }
 
     if (updateAuctionDto.body.startPrice && auction.status !== AuctionStatus.PENDING) {
