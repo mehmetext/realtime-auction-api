@@ -1,5 +1,5 @@
 import { FindOptionsWhere, Repository } from 'typeorm';
-import { BadRequestError, NotFoundError } from '../../common/errors';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../../common/errors';
 import { redis, redlock } from '../../core/redis';
 import { SocketEmitter } from '../../core/socket/socket.emitter';
 import { Bid } from '../bid/bid.entity';
@@ -248,6 +248,10 @@ export class AuctionService {
 
       if (!auction) {
         throw new NotFoundError('Auction not found');
+      }
+
+      if (auction.seller.id === userId) {
+        throw new ForbiddenError('You cannot bid on your own auction');
       }
 
       if (auction.status !== AuctionStatus.ACTIVE) {
