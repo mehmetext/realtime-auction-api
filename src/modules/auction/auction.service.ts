@@ -274,4 +274,20 @@ export class AuctionService {
       order: { createdAt: 'DESC' },
     });
   }
+
+  async updateAuctionWinner(auctionId: string, winnerId: string): Promise<Auction | null> {
+    const auction = await this.auctionRepository.findOne({ where: { id: auctionId } });
+
+    if (!auction) {
+      return null;
+    }
+
+    const mergedAuction = this.auctionRepository.merge(auction, {
+      winner: { id: winnerId },
+    });
+
+    const updatedAuction = await this.auctionRepository.save(mergedAuction);
+
+    return updatedAuction;
+  }
 }

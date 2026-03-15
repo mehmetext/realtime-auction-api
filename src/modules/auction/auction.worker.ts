@@ -61,6 +61,11 @@ export class AuctionWorker {
             }
           : null,
       );
+
+    if (lastBid?.user.id) {
+      await this.auctionService.updateAuctionWinner(auctionId, lastBid.user.id);
+    }
+
     // 3. Add email job to queue
     console.log('add email job to queue', auctionId);
 
