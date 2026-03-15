@@ -1,6 +1,6 @@
 import z from 'zod';
 
-export const getBidsByAuctionId = z.object({
+export const getBidsByAuctionIdSchema = z.object({
   params: z.object({
     id: z.uuid('Invalid auction ID'),
   }),
@@ -9,4 +9,4 @@ export const getBidsByAuctionId = z.object({
   }),
 });
 
-export type GetBidsByAuctionIdDto = z.infer<typeof getBidsByAuctionId>;
+export type GetBidsByAuctionIdDto = z.infer<typeof getBidsByAuctionIdSchema>;
